@@ -21,6 +21,7 @@ public class MainClass {
         carListingDao.findAll().forEach(e -> logger.info(e.toString()));
 
         car1 = carListingDao.create(car1);
+        logger.info(car1.toString());
         carListingDao.findAll().forEach(e -> logger.info(e.toString()));
 
         CarListing car2 = new CarListing("VW", "Passat B7", 6600, 220000, 2011, "0741234123");
