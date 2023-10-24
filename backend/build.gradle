@@ -1,0 +1,16 @@
+dependencies {
+    implementation group: 'org.slf4j', name: 'slf4j-api', version: '1.7.25'
+    runtimeOnly group: 'ch.qos.logback', name: 'logback-classic', version: '1.2.3'
+}
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            groupId = 'edu.bbte.idde.keim2152'
+            artifactId = 'keim2152-backend'
+            version = '1.0-SNAPSHOT'
+
+            from components.java
+        }
+    }
+}

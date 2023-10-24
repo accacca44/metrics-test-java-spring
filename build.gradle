@@ -1,3 +1,15 @@
-/*
- * Kiinduló gradle file
- */
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'maven-publish'
+
+    apply from: "$rootDir/lint.gradle"
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    repositories {
+        mavenCentral()
+    }
+}
