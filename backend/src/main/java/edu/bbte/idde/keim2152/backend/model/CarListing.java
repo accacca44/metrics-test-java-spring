@@ -3,9 +3,9 @@ package edu.bbte.idde.keim2152.backend.model;
 public class CarListing extends BaseEntity {
     private String make;
     private String model;
-    private float price;
-    private int mileage;
-    private int yearOfManufacture;
+    private Float price;
+    private Integer mileage;
+    private Integer yearOfManufacture;
     private String phoneNumber;
 
     public CarListing(String make, String model, float price, int mileage, int yearOfManufacture, String phoneNumber) {
@@ -68,7 +68,13 @@ public class CarListing extends BaseEntity {
 
     @Override
     public String toString() {
-        return "CarListing{" + "make='" + make + '\'' + ", model='" + model + '\'' + ", price=" + price + ", mileage="
-                + mileage + ", yearOfManufacture=" + yearOfManufacture + ", phoneNumber='" + phoneNumber + '\'' + '}';
+        return "CarListing{" +
+                "id='" + getId() + '\'' +
+                "make='" + make + '\'' +
+                ", model='" + model + '\'' +
+                ", price=" + price +
+                ", mileage=" + mileage +
+                ", yearOfManufacture=" + yearOfManufacture +
+                ", phoneNumber='" + phoneNumber;
     }
 }
