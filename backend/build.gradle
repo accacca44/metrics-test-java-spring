@@ -1,0 +1,13 @@
+
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            groupId = 'edu.bbte.idde.keim2152'
+            artifactId = 'keim2152-backend'
+            version = '1.0-SNAPSHOT'
+
+            from components.java
+        }
+    }
+}

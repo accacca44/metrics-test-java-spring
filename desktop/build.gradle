@@ -1,0 +1,24 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':backend')
+}
+
+application {
+    mainClass = 'edu.bbte.idde.keim2152.desktop.MainClass'
+}
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            groupId = 'edu.bbte.idde.keim2152'
+            artifactId = 'keim2152-desktop'
+            version = '1.0-SNAPSHOT'
+
+            from components.java
+        }
+    }
+}
+

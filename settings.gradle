@@ -1,1 +1,2 @@
-rootProject.name = 'abcd1234-idde'
+rootProject.name = 'keim2152-idde'
+include 'desktop', 'backend'
