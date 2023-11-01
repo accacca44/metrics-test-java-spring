@@ -30,9 +30,10 @@ public class InMemoryCarListingDao implements CarListingDao {
     }
 
     @Override
-    public void update(CarListing carListing) {
+    public CarListing update(CarListing carListing) {
         database.replace(carListing.getId(), carListing);
         logger.info("Car listing updated successfully!");
+        return carListing;
     }
 
     @Override

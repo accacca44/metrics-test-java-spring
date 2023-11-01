@@ -7,7 +7,7 @@ import java.util.Collection;
 public interface CarListingDao {
     CarListing create(CarListing carListing);
 
-    void update(CarListing carListing);
+    CarListing update(CarListing carListing);
 
     void deleteById(Long id);
 
