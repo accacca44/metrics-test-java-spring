@@ -1,5 +1,6 @@
 package edu.bbte.idde.keim2152.backend.repository.inmemorydb;
 
+import edu.bbte.idde.keim2152.backend.dto.IncomingCarListingDTO;
 import edu.bbte.idde.keim2152.backend.model.CarListing;
 import edu.bbte.idde.keim2152.backend.repository.CarListingDao;
 import org.slf4j.Logger;
@@ -30,10 +31,25 @@ public class InMemoryCarListingDao implements CarListingDao {
     }
 
     @Override
-    public CarListing update(CarListing carListing) {
-        database.replace(carListing.getId(), carListing);
+    public CarListing update(IncomingCarListingDTO carListingDTO, Long id) {
+        if (findById(id) == null) {
+            return null;
+        }
+
+        CarListing newCarListing = new CarListing(
+                carListingDTO.getMake(),
+                carListingDTO.getModel(),
+                carListingDTO.getPrice(),
+                carListingDTO.getMileage(),
+                carListingDTO.getYearOfManufacture(),
+                carListingDTO.getPhoneNumber()
+        );
+
+        newCarListing.setId(id);
+
+        database.replace(id, newCarListing);
         logger.info("Car listing updated successfully!");
-        return carListing;
+        return newCarListing;
     }
 
     @Override

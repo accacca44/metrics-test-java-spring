@@ -7,7 +7,7 @@ public abstract class DaoFactory {
 
     public static  synchronized DaoFactory getInstance() {
         if (INSTANCE == null) {
-            INSTANCE = new InMemoryDaoFactory();
+            INSTANCE = InMemoryDaoFactory.getInstance();
         }
 
         return INSTANCE;

@@ -6,7 +6,13 @@ public class CarListing extends BaseEntity {
     private Float price;
     private Integer mileage;
     private Integer yearOfManufacture;
+
+
     private String phoneNumber;
+
+    public CarListing() {
+        super();
+    }
 
     public CarListing(String make, String model, float price, int mileage, int yearOfManufacture, String phoneNumber) {
         super();
@@ -73,4 +79,6 @@ public class CarListing extends BaseEntity {
                 + ", yearOfManufacture=" + yearOfManufacture + ", phoneNumber='" + phoneNumber;
     }
 
+
 }
+

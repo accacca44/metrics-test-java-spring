@@ -36,8 +36,6 @@ public class MainClass {
         carListingDao.findAll().forEach(e -> logger.info(e.toString()));
 
         car3.setPrice(2000);
-        CarListing updatedCar =  carListingDao.update(car3);
-        logger.info("Updated Car: " + updatedCar.toString());
         carListingDao.findAll().forEach(e -> logger.info(e.toString()));
     }
 }
