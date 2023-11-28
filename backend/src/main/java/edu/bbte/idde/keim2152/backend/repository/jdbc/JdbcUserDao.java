@@ -1,0 +1,162 @@
+package edu.bbte.idde.keim2152.backend.repository.jdbc;
+
+import com.zaxxer.hikari.HikariDataSource;
+import edu.bbte.idde.keim2152.backend.model.User;
+import edu.bbte.idde.keim2152.backend.repository.UserDao;
+import lombok.extern.slf4j.Slf4j;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Slf4j
+public class JdbcUserDao implements UserDao {
+    HikariDataSource dataSource = ConnectionManager.getDataSource();
+
+    @Override
+    public User createUser(User user) {
+
+        log.info("Creating user:" + user.toString());
+        try (Connection connection = dataSource. getConnection()) {
+            PreparedStatement preparedStatement = connection.prepareStatement(
+                    "INSERT INTO users(full_name,email) VALUES(?, ?);", Statement.RETURN_GENERATED_KEYS
+            );
+
+            preparedStatement.setString(1, user.getFullName());
+            preparedStatement.setString(2, user.getEmail());
+            preparedStatement.executeUpdate();
+
+            ResultSet resultSet = preparedStatement.getGeneratedKeys();
+            if (resultSet.next()) {
+                user.setId(resultSet.getLong("id"));
+            }
+            log.info("User Inserted Successfully: " + user);
+            return user;
+
+        } catch (SQLException e) {
+            log.error("Insertion Failed: " + e.getMessage());
+        }
+
+        return null;
+    }
+
+    @Override
+    public void update(User user) {
+        log.info("Updating user with id:" + user.getId() + " to "  + user);
+        try (Connection connection = dataSource. getConnection()) {
+            PreparedStatement preparedStatement = connection.prepareStatement(
+                    "UPDATE users SET full_name = ?, email = ? WHERE id = ?;", Statement.RETURN_GENERATED_KEYS
+            );
+
+            preparedStatement.setString(1, user.getFullName());
+            preparedStatement.setString(2, user.getEmail());
+            preparedStatement.setLong(3, user.getId());
+            preparedStatement.executeUpdate();
+
+            log.info("User Updated Successfully: " + user);
+
+        } catch (SQLException e) {
+            log.error("Update Failed: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void delete(User user) {
+        log.info("Deleting user with id: " + user.getId());
+        try (Connection connection = dataSource. getConnection()) {
+            PreparedStatement preparedStatement = connection.prepareStatement(
+                    "DELETE FROM users WHERE id = ?;", Statement.RETURN_GENERATED_KEYS
+            );
+
+            preparedStatement.setLong(1, user.getId());
+            preparedStatement.executeUpdate();
+
+            log.info("User Deleted Successfully: " + user);
+
+        } catch (SQLException e) {
+            log.error("Deletion Failed: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public User findById(Long id) {
+        log.info("Selecting user with id: " + id);
+        try (Connection connection = dataSource.getConnection()) {
+            PreparedStatement preparedStatement = connection.prepareStatement(
+                    "SELECT id, full_name, email FROM users WHERE id = ?", Statement.RETURN_GENERATED_KEYS
+            );
+
+            preparedStatement.setLong(1, id);
+            preparedStatement.executeQuery();
+            ResultSet resultSet = preparedStatement.getGeneratedKeys();
+            if (resultSet.next()) {
+                User foundUser = new User();
+                foundUser.setId(resultSet.getLong(1));
+                foundUser.setFullName(resultSet.getString("full_name"));
+                foundUser.setEmail(resultSet.getString("email"));
+                log.info("User Found Successfully: " + foundUser);
+                return foundUser;
+            }
+
+        } catch (SQLException e) {
+            log.error("Finding User Failed: " + e.getMessage());
+        }
+
+        return null;
+    }
+
+    @Override
+    public List<User> findAll() {
+        log.info("Selecting all users!");
+
+        try (Connection connection = dataSource.getConnection()) {
+            PreparedStatement preparedStatement = connection.prepareStatement(
+                    "SELECT id, full_name, email FROM users"
+            );
+            preparedStatement.executeQuery();
+
+            List<User> userList = new ArrayList<>();
+            ResultSet resultSet = preparedStatement.getResultSet();
+            while (resultSet.next()) {
+                User nextUser = new User();
+                nextUser.setId(resultSet.getLong(1));
+                nextUser.setFullName(resultSet.getString(2));
+                nextUser.setEmail(resultSet.getString(3));
+                userList.add(nextUser);
+                log.info(nextUser.getFullName());
+            }
+            return userList;
+        } catch (SQLException e) {
+            log.error("Finding Users Failed: " + e.getMessage());
+        }
+        return null;
+    }
+
+    @Override
+    public User findByEmail(String email) {
+        log.info("Selecting user with email: " + email);
+        try (Connection connection = dataSource. getConnection()) {
+            PreparedStatement preparedStatement = connection.prepareStatement(
+                    "SELECT id, full_name, email FROM users WHERE email = ?", Statement.RETURN_GENERATED_KEYS
+            );
+
+            preparedStatement.setString(1, email);
+            preparedStatement.executeQuery();
+            ResultSet resultSet = preparedStatement.getGeneratedKeys();
+            if (resultSet.next()) {
+                User foundUser = new User();
+                foundUser.setId(resultSet.getLong(1));
+                foundUser.setFullName(resultSet.getString(2));
+                foundUser.setEmail(resultSet.getString(3));
+                log.info("User Found Successfully: " + foundUser);
+                return foundUser;
+            }
+
+        } catch (SQLException e) {
+            log.error("Finding User Failed: " + e.getMessage());
+            throw new RuntimeException(e.getMessage());
+        }
+
+        return null;
+    }
+}
