@@ -83,12 +83,12 @@ public class JdbcUserDao implements UserDao {
         log.info("Selecting user with id: " + id);
         try (Connection connection = dataSource.getConnection()) {
             PreparedStatement preparedStatement = connection.prepareStatement(
-                    "SELECT id, full_name, email FROM users WHERE id = ?", Statement.RETURN_GENERATED_KEYS
+                    "SELECT id, full_name, email FROM users WHERE id = ?"
             );
 
             preparedStatement.setLong(1, id);
             preparedStatement.executeQuery();
-            ResultSet resultSet = preparedStatement.getGeneratedKeys();
+            ResultSet resultSet = preparedStatement.getResultSet();
             if (resultSet.next()) {
                 User foundUser = new User();
                 foundUser.setId(resultSet.getLong(1));
@@ -137,12 +137,12 @@ public class JdbcUserDao implements UserDao {
         log.info("Selecting user with email: " + email);
         try (Connection connection = dataSource. getConnection()) {
             PreparedStatement preparedStatement = connection.prepareStatement(
-                    "SELECT id, full_name, email FROM users WHERE email = ?", Statement.RETURN_GENERATED_KEYS
+                    "SELECT id, full_name, email FROM users WHERE email = ?"
             );
 
             preparedStatement.setString(1, email);
             preparedStatement.executeQuery();
-            ResultSet resultSet = preparedStatement.getGeneratedKeys();
+            ResultSet resultSet = preparedStatement.getResultSet();
             if (resultSet.next()) {
                 User foundUser = new User();
                 foundUser.setId(resultSet.getLong(1));

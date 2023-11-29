@@ -16,5 +16,10 @@ public class MainClass {
         DaoFactory daoFactory = DaoFactory.getInstance();
         UserDao userDao = daoFactory.getUserDao();
 
+        userDao.findById(5L);
+        userDao.findByEmail("testemail");
+        userDao.findAll();
+
+
     }
 }
