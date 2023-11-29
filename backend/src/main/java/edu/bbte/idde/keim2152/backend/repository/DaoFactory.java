@@ -14,13 +14,12 @@ public abstract class DaoFactory {
             Config config = ConfigFactory.getInstance();
 
             // @TODO Rebase to get inMemoryDao
-            if (!config.getJdbcDriverClass().equals("memory")) {
-                log.info("Now using prod profile");
-                INSTANCE = new JdbcDaoFactory();
-            } else {
+            if ("memory".equals(config.getJdbcDriverClass())) {
                 log.info("Now using dev profile");
-                INSTANCE = new JdbcDaoFactory();
+            } else {
+                log.info("Now using prod profile");
             }
+            INSTANCE = new JdbcDaoFactory();
         }
 
         return INSTANCE;

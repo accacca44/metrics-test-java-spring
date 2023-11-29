@@ -3,11 +3,10 @@ package servlet;
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import edu.bbte.idde.keim2152.backend.dto.IncomingCarListingDTO;
+import edu.bbte.idde.keim2152.backend.dto.IncomingCarDto;
 import edu.bbte.idde.keim2152.backend.model.CarListing;
 import edu.bbte.idde.keim2152.backend.repository.CarListingDao;
 import edu.bbte.idde.keim2152.backend.repository.DaoFactory;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,7 +28,7 @@ public class CarListingServlet extends HttpServlet {
     CarListingDao carListingDao = daoFactory.getCarListingDao();
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         LOG.info("GET /car-listings");
         resp.setHeader("Content-Type", "application/json");
 
@@ -41,7 +40,6 @@ public class CarListingServlet extends HttpServlet {
             // If the carListing does not exist return 404
             if (carListing == null) {
                 resp.setStatus(404);
-                return;
             } else {
                 objectMapper.writeValue(resp.getOutputStream(), carListing);
             }
@@ -52,7 +50,7 @@ public class CarListingServlet extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         LOG.info("POST /car-listings");
 
         try {
@@ -73,7 +71,7 @@ public class CarListingServlet extends HttpServlet {
     }
 
     @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) {
         LOG.info("DELETE /car-listing");
 
         String id = req.getParameter("id");
@@ -88,7 +86,7 @@ public class CarListingServlet extends HttpServlet {
     }
 
     @Override
-    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         LOG.info("PUT /car-listings");
 
         String id = req.getParameter("id");
@@ -97,8 +95,9 @@ public class CarListingServlet extends HttpServlet {
         }
 
         // Reading new carListing value
-        IncomingCarListingDTO carListingDTO = objectMapper.readValue(req.getInputStream(), IncomingCarListingDTO.class);
+        IncomingCarDto carListingDTO = objectMapper.readValue(req.getInputStream(), IncomingCarDto.class);
         LOG.info("Updating carListing: " + carListingDTO.toString() + " with id: " + id);
+        assert id != null;
         CarListing carListing = carListingDao.update(carListingDTO, Long.parseLong(id));
         if (carListing == null) {
             resp.setStatus(400);

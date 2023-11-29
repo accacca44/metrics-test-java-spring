@@ -7,7 +7,7 @@ import java.util.List;
 public interface UserDao {
     User createUser(User user);
 
-    void update(User user);
+    User update(User user);
 
     void delete(User user);
 
@@ -15,6 +15,6 @@ public interface UserDao {
 
     List<User> findAll();
 
-    User findByEmail(String email);
+    List<User> findByEmail(String email);
 
 }

@@ -1,11 +1,12 @@
 package edu.bbte.idde.keim2152.backend.repository.inmemorydb;
 
-import edu.bbte.idde.keim2152.backend.dto.IncomingCarListingDTO;
+import edu.bbte.idde.keim2152.backend.dto.IncomingCarDto;
 import edu.bbte.idde.keim2152.backend.model.CarListing;
 import edu.bbte.idde.keim2152.backend.repository.CarListingDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,19 +32,18 @@ public class InMemoryCarListingDao implements CarListingDao {
     }
 
     @Override
-    public CarListing update(IncomingCarListingDTO carListingDTO, Long id) {
+    public CarListing update(IncomingCarDto carListingDTO, Long id) {
         if (findById(id) == null) {
             return null;
         }
 
-        CarListing newCarListing = new CarListing(
-                carListingDTO.getMake(),
-                carListingDTO.getModel(),
-                carListingDTO.getPrice(),
-                carListingDTO.getMileage(),
-                carListingDTO.getYearOfManufacture(),
-                carListingDTO.getPhoneNumber()
-        );
+        CarListing newCarListing = new CarListing();
+        newCarListing.setMake(carListingDTO.getMake());
+        newCarListing.setModel(carListingDTO.getModel());
+        newCarListing.setPrice(carListingDTO.getPrice());
+        newCarListing.setMileage(carListingDTO.getMileage());
+        newCarListing.setPhoneNumber(carListingDTO.getPhoneNumber());
+        newCarListing.setYearOfManufacture(carListingDTO.getYearOfManufacture());
 
         newCarListing.setId(id);
 
@@ -68,6 +68,11 @@ public class InMemoryCarListingDao implements CarListingDao {
             return database.get(id);
         }
         return null;
+    }
+
+    @Override
+    public Collection<CarListing> findByMake(String make) {
+        return new ArrayList<>();
     }
 
     @Override

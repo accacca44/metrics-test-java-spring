@@ -17,7 +17,7 @@ public class ConfigFactory {
         String configFile = "/application-" + profile + ".yaml";
 
         try (var inputStream = ConfigFactory.class.getResourceAsStream(configFile)) {
-            if (profile.equals("prod")) {
+            if ("prod".equals(profile)) {
                 ObjectMapper objectMapper = new ObjectMapper(new YAMLFactory());
                 config = objectMapper.readValue(inputStream, Config.class);
             } else {

@@ -41,7 +41,7 @@ public class JdbcUserDao implements UserDao {
     }
 
     @Override
-    public void update(User user) {
+    public User update(User user) {
         log.info("Updating user with id:" + user.getId() + " to "  + user);
         try (Connection connection = dataSource. getConnection()) {
             PreparedStatement preparedStatement = connection.prepareStatement(
@@ -58,6 +58,7 @@ public class JdbcUserDao implements UserDao {
         } catch (SQLException e) {
             log.error("Update Failed: " + e.getMessage());
         }
+        return user;
     }
 
     @Override
@@ -87,7 +88,9 @@ public class JdbcUserDao implements UserDao {
             );
 
             preparedStatement.setLong(1, id);
-            preparedStatement.executeQuery();
+            ResultSet result = preparedStatement.executeQuery();
+            log.info(String.valueOf(result));
+
             ResultSet resultSet = preparedStatement.getResultSet();
             if (resultSet.next()) {
                 User foundUser = new User();
@@ -113,7 +116,8 @@ public class JdbcUserDao implements UserDao {
             PreparedStatement preparedStatement = connection.prepareStatement(
                     "SELECT id, full_name, email FROM users"
             );
-            preparedStatement.executeQuery();
+            ResultSet result = preparedStatement.executeQuery();
+            log.info(String.valueOf(result));
 
             List<User> userList = new ArrayList<>();
             ResultSet resultSet = preparedStatement.getResultSet();
@@ -129,11 +133,11 @@ public class JdbcUserDao implements UserDao {
         } catch (SQLException e) {
             log.error("Finding Users Failed: " + e.getMessage());
         }
-        return null;
+        return new ArrayList<>();
     }
 
     @Override
-    public User findByEmail(String email) {
+    public List<User> findByEmail(String email) {
         log.info("Selecting user with email: " + email);
         try (Connection connection = dataSource. getConnection()) {
             PreparedStatement preparedStatement = connection.prepareStatement(
@@ -141,22 +145,24 @@ public class JdbcUserDao implements UserDao {
             );
 
             preparedStatement.setString(1, email);
-            preparedStatement.executeQuery();
+            ResultSet result = preparedStatement.executeQuery();
+            log.info(String.valueOf(result));
+
+            List<User> userList = new ArrayList<>();
             ResultSet resultSet = preparedStatement.getResultSet();
-            if (resultSet.next()) {
-                User foundUser = new User();
-                foundUser.setId(resultSet.getLong(1));
-                foundUser.setFullName(resultSet.getString(2));
-                foundUser.setEmail(resultSet.getString(3));
-                log.info("User Found Successfully: " + foundUser);
-                return foundUser;
+            while (resultSet.next()) {
+                User nextUser = new User();
+                nextUser.setId(resultSet.getLong(1));
+                nextUser.setFullName(resultSet.getString(2));
+                nextUser.setEmail(resultSet.getString(3));
+                userList.add(nextUser);
+                log.info(nextUser.getFullName());
             }
+            return userList;
 
         } catch (SQLException e) {
             log.error("Finding User Failed: " + e.getMessage());
-            throw new RuntimeException(e.getMessage());
         }
-
-        return null;
+        return new ArrayList<>();
     }
 }

@@ -5,9 +5,9 @@ import edu.bbte.idde.keim2152.backend.config.Config;
 import edu.bbte.idde.keim2152.backend.config.ConfigFactory;
 
 public class ConnectionManager {
-    private static HikariDataSource dataSource = null;
+    private static HikariDataSource dataSource;
 
-    public static HikariDataSource getDataSource() {
+    public static synchronized HikariDataSource getDataSource() {
         if (dataSource == null) {
             Config config = ConfigFactory.getInstance();
             dataSource = new HikariDataSource();
