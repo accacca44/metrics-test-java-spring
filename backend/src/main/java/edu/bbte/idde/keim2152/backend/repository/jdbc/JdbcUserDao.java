@@ -2,6 +2,7 @@ package edu.bbte.idde.keim2152.backend.repository.jdbc;
 
 import com.zaxxer.hikari.HikariDataSource;
 import edu.bbte.idde.keim2152.backend.model.User;
+import edu.bbte.idde.keim2152.backend.repository.RepositoryException;
 import edu.bbte.idde.keim2152.backend.repository.UserDao;
 import lombok.extern.slf4j.Slf4j;
 
@@ -14,7 +15,7 @@ public class JdbcUserDao implements UserDao {
     HikariDataSource dataSource = ConnectionManager.getDataSource();
 
     @Override
-    public User createUser(User user) {
+    public User create(User user) {
 
         log.info("Creating user:" + user.toString());
         try (Connection connection = dataSource. getConnection()) {
@@ -34,10 +35,10 @@ public class JdbcUserDao implements UserDao {
             return user;
 
         } catch (SQLException e) {
-            log.error("Insertion Failed: " + e.getMessage());
+            String exceptionMsg = "Insertion Failed: " + e.getMessage();
+            log.error(exceptionMsg);
+            throw new RepositoryException(exceptionMsg);
         }
-
-        return null;
     }
 
     @Override
@@ -56,7 +57,9 @@ public class JdbcUserDao implements UserDao {
             log.info("User Updated Successfully: " + user);
 
         } catch (SQLException e) {
-            log.error("Update Failed: " + e.getMessage());
+            String exceptionMsg = "Update Failed: " + e.getMessage();
+            log.error(exceptionMsg);
+            throw new RepositoryException(exceptionMsg);
         }
         return user;
     }
@@ -102,7 +105,9 @@ public class JdbcUserDao implements UserDao {
             }
 
         } catch (SQLException e) {
-            log.error("Finding User Failed: " + e.getMessage());
+            String exceptionMsg = "Finding User Failed: " + e.getMessage();
+            log.error(exceptionMsg);
+            throw new RepositoryException(exceptionMsg);
         }
 
         return null;
@@ -131,9 +136,10 @@ public class JdbcUserDao implements UserDao {
             }
             return userList;
         } catch (SQLException e) {
-            log.error("Finding Users Failed: " + e.getMessage());
+            String exceptionMsg = "Finding Users Failed: " + e.getMessage();
+            log.error(exceptionMsg);
+            throw new RepositoryException(exceptionMsg);
         }
-        return new ArrayList<>();
     }
 
     @Override
@@ -151,18 +157,23 @@ public class JdbcUserDao implements UserDao {
             List<User> userList = new ArrayList<>();
             ResultSet resultSet = preparedStatement.getResultSet();
             while (resultSet.next()) {
-                User nextUser = new User();
-                nextUser.setId(resultSet.getLong(1));
-                nextUser.setFullName(resultSet.getString(2));
-                nextUser.setEmail(resultSet.getString(3));
-                userList.add(nextUser);
-                log.info(nextUser.getFullName());
+                userList.add(mapResultSetToUser(resultSet));
             }
             return userList;
 
         } catch (SQLException e) {
-            log.error("Finding User Failed: " + e.getMessage());
+            String exceptionMsg = "Finding User Failed: " + e.getMessage();
+            log.error(exceptionMsg);
+            throw new RepositoryException(exceptionMsg);
         }
-        return new ArrayList<>();
+    }
+
+    private User mapResultSetToUser(ResultSet resultSet)
+        throws SQLException {
+        User nextUser = new User();
+        nextUser.setId(resultSet.getLong(1));
+        nextUser.setFullName(resultSet.getString(2));
+        nextUser.setEmail(resultSet.getString(3));
+        return nextUser;
     }
 }

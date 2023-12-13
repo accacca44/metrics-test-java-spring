@@ -1,6 +1,5 @@
 package servlet;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -19,7 +18,6 @@ import java.util.concurrent.ConcurrentHashMap;
 )
 public class LoginServlet extends HttpServlet {
     private static final Logger LOG = LoggerFactory.getLogger(CarListingServlet.class);
-    private final ObjectMapper objectMapper = new ObjectMapper();
     private static final String correctUsername = "admin";
     private static final String correctPassword = "admin";
 
@@ -30,7 +28,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         LOG.info("GET /login");
 
         Map<String, Object> model = new ConcurrentHashMap<>();
@@ -38,7 +36,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         LOG.info("POST /login");
 
         String username = req.getParameter("username");

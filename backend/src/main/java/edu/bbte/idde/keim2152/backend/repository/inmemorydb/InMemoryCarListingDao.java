@@ -1,6 +1,5 @@
 package edu.bbte.idde.keim2152.backend.repository.inmemorydb;
 
-import edu.bbte.idde.keim2152.backend.dto.IncomingCarDto;
 import edu.bbte.idde.keim2152.backend.model.CarListing;
 import edu.bbte.idde.keim2152.backend.repository.CarListingDao;
 import org.slf4j.Logger;
@@ -20,7 +19,6 @@ public class InMemoryCarListingDao implements CarListingDao {
     @Override
     public CarListing create(CarListing carListing) {
         Long currentId = lastId.getAndIncrement();
-        carListing.setId(currentId);
 
         if (findById(currentId) != null) {
             logger.error("Car listing already exists with the same id: " + currentId);
@@ -32,33 +30,32 @@ public class InMemoryCarListingDao implements CarListingDao {
     }
 
     @Override
-    public CarListing update(IncomingCarDto carListingDTO, Long id) {
-        if (findById(id) == null) {
+    public CarListing update(CarListing carListing) {
+        if (findById(carListing.getId()) == null) {
             return null;
         }
 
         CarListing newCarListing = new CarListing();
-        newCarListing.setMake(carListingDTO.getMake());
-        newCarListing.setModel(carListingDTO.getModel());
-        newCarListing.setPrice(carListingDTO.getPrice());
-        newCarListing.setMileage(carListingDTO.getMileage());
-        newCarListing.setPhoneNumber(carListingDTO.getPhoneNumber());
-        newCarListing.setYearOfManufacture(carListingDTO.getYearOfManufacture());
+        newCarListing.setMake(carListing.getMake());
+        newCarListing.setModel(carListing.getModel());
+        newCarListing.setPrice(carListing.getPrice());
+        newCarListing.setMileage(carListing.getMileage());
+        newCarListing.setPhoneNumber(carListing.getPhoneNumber());
+        newCarListing.setYearOfManufacture(carListing.getYearOfManufacture());
+        newCarListing.setId(carListing.getId());
 
-        newCarListing.setId(id);
-
-        database.replace(id, newCarListing);
+        database.replace(carListing.getId(), newCarListing);
         logger.info("Car listing updated successfully!");
         return newCarListing;
     }
 
     @Override
-    public void deleteById(Long id) {
-        if (findById(id) == null) {
-            logger.error("Car listing with given id: " + id + " not found!");
+    public void delete(CarListing carListing) {
+        if (findById(carListing.getId()) == null) {
+            logger.error("Car listing with given id: " + carListing.getId() + " not found!");
             return;
         }
-        database.remove(id);
+        database.remove(carListing.getId());
         logger.info("Car listing deleted successfully!");
     }
 

@@ -7,6 +7,7 @@ import edu.bbte.idde.keim2152.backend.dto.IncomingCarDto;
 import edu.bbte.idde.keim2152.backend.model.CarListing;
 import edu.bbte.idde.keim2152.backend.repository.CarListingDao;
 import edu.bbte.idde.keim2152.backend.repository.DaoFactory;
+import edu.bbte.idde.keim2152.backend.repository.RepositoryException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -54,24 +55,27 @@ public class CarListingServlet extends HttpServlet {
         LOG.info("POST /car-listings");
 
         try {
-            CarListing newCarListing = objectMapper.readValue(req.getInputStream(), CarListing.class);
-            carListingDao.create(newCarListing);
-            LOG.info("Received new CarListing: " + newCarListing);
+            IncomingCarDto newCarListing = objectMapper.readValue(req.getInputStream(), IncomingCarDto.class);
+            CarListing carListing = carListingDao.create(mapIncomingDtoToModel(newCarListing));
+            LOG.info("Received new CarListing: " + carListing);
         } catch (JsonMappingException e) {
             LOG.error("Json mapping exception");
-            resp.sendRedirect("/keim2152-web/cars");
+            resp.sendRedirect(req.getContextPath() + "/cars");
         } catch (JsonParseException e) {
             LOG.error("JSONParseException");
-            resp.sendRedirect("/keim2152-web/cars");
+            resp.sendRedirect(req.getContextPath() + "/cars");
         } catch (IOException e) {
             LOG.error("IO Exception");
-            resp.sendRedirect("/keim2152-web/cars");
+            resp.sendRedirect(req.getContextPath() + "/cars");
+        } catch (RepositoryException e) {
+            LOG.error(e.getMessage());
+            objectMapper.writeValue(resp.getOutputStream(), e.getMessage());
         }
 
     }
 
     @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) {
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         LOG.info("DELETE /car-listing");
 
         String id = req.getParameter("id");
@@ -81,7 +85,14 @@ public class CarListingServlet extends HttpServlet {
         }
 
         LOG.info("Deleting carListing with id: " + id);
-        carListingDao.deleteById(Long.parseLong(id));
+        try {
+            CarListing dummyCarListing = new CarListing();
+            dummyCarListing.setId(Long.parseLong(id));
+            carListingDao.delete(dummyCarListing);
+        } catch (RepositoryException e) {
+            LOG.error(e.getMessage());
+            objectMapper.writeValue(resp.getOutputStream(), e.getMessage());
+        }
         LOG.info("Deleted carListing with id: " + id + " Successfully");
     }
 
@@ -94,15 +105,33 @@ public class CarListingServlet extends HttpServlet {
             resp.setStatus(500);
         }
 
-        // Reading new carListing value
-        IncomingCarDto carListingDTO = objectMapper.readValue(req.getInputStream(), IncomingCarDto.class);
-        LOG.info("Updating carListing: " + carListingDTO.toString() + " with id: " + id);
-        assert id != null;
-        CarListing carListing = carListingDao.update(carListingDTO, Long.parseLong(id));
-        if (carListing == null) {
-            resp.setStatus(400);
-        } else {
-            resp.setStatus(200);
+        try {
+            // Reading new carListing value
+            IncomingCarDto carListingDTO = objectMapper.readValue(req.getInputStream(), IncomingCarDto.class);
+            LOG.info("Updating carListing: " + carListingDTO.toString() + " with id: " + id);
+            assert id != null;
+            CarListing carListing = carListingDao.update(mapIncomingDtoToModel(carListingDTO));
+            if (carListing == null) {
+                resp.setStatus(400);
+            } else {
+                resp.setStatus(200);
+            }
+
+        } catch (RepositoryException e) {
+            LOG.error(e.getMessage());
+            objectMapper.writeValue(resp.getOutputStream(), e.getMessage());
         }
+    }
+
+    private CarListing mapIncomingDtoToModel(IncomingCarDto incomingCarDto) {
+        CarListing carListing = new CarListing();
+        carListing.setModel(incomingCarDto.getModel());
+        carListing.setMake(incomingCarDto.getMake());
+        carListing.setPrice(incomingCarDto.getPrice());
+        carListing.setMileage(incomingCarDto.getMileage());
+        carListing.setUserId(incomingCarDto.getUserId());
+        carListing.setPhoneNumber(incomingCarDto.getPhoneNumber());
+        carListing.setYearOfManufacture(incomingCarDto.getYearOfManufacture());
+        return carListing;
     }
 }

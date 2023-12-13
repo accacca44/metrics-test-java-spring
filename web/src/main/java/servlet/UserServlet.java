@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.bbte.idde.keim2152.backend.dto.IncomingUserDto;
 import edu.bbte.idde.keim2152.backend.model.User;
 import edu.bbte.idde.keim2152.backend.repository.DaoFactory;
+import edu.bbte.idde.keim2152.backend.repository.RepositoryException;
 import edu.bbte.idde.keim2152.backend.repository.UserDao;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -32,20 +33,25 @@ public class UserServlet extends HttpServlet {
         resp.setHeader("Content-Type", "application/json");
 
         // Check for specified user - id
-        String id = req.getParameter("id");
-        if (id != null) {
-            User user = userDao.findById(Long.parseLong(id));
+        try {
+            String id = req.getParameter("id");
+            if (id != null) {
+                User user = userDao.findById(Long.parseLong(id));
 
-            // If the selected user does not exist in the database return 404
-            if (user == null) {
-                resp.setStatus(404);
+                // If the selected user does not exist in the database return 404
+                if (user == null) {
+                    resp.setStatus(404);
+                } else {
+                    objectMapper.writeValue(resp.getOutputStream(), user);
+                }
             } else {
-                objectMapper.writeValue(resp.getOutputStream(), user);
+                // otherwise return all the users
+                Collection<User> users = userDao.findAll();
+                objectMapper.writeValue(resp.getOutputStream(), users);
             }
-        } else {
-            // otherwise return all the users
-            Collection<User> users = userDao.findAll();
-            objectMapper.writeValue(resp.getOutputStream(), users);
+        } catch (RepositoryException e) {
+            log.error(e.getMessage());
+            objectMapper.writeValue(resp.getOutputStream(), e.getMessage());
         }
     }
 
@@ -55,22 +61,25 @@ public class UserServlet extends HttpServlet {
 
         try {
             User user = objectMapper.readValue(req.getInputStream(), User.class);
-            userDao.createUser(user);
+            userDao.create(user);
             log.info("Received new user: " + user);
         } catch (JsonMappingException e) {
             log.error("Json mapping exception");
-            resp.sendRedirect("/keim2152-web/cars");
+            resp.sendRedirect(req.getContextPath() + "/users");
         } catch (JsonParseException e) {
             log.error("JSONParseException");
-            resp.sendRedirect("/keim2152-web/cars");
+            resp.sendRedirect(req.getContextPath() + "/users");
         } catch (IOException e) {
             log.error("IO Exception");
-            resp.sendRedirect("/keim2152-web/cars");
+            resp.sendRedirect(req.getContextPath() + "/users");
+        } catch (RepositoryException e) {
+            log.error(e.getMessage());
+            objectMapper.writeValue(resp.getOutputStream(), e.getMessage());
         }
     }
 
     @Override
-    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) {
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         log.info("DELETE /users");
 
         String id = req.getParameter("id");
@@ -79,11 +88,16 @@ public class UserServlet extends HttpServlet {
             return;
         }
 
-        log.info("Deleting user with id: " + id);
-        User dummyUser = new User();
-        dummyUser.setId(Long.parseLong(id));
-        userDao.delete(dummyUser);
-        log.info("Deleted carListing with id: " + id + " Successfully");
+        try {
+            log.info("Deleting user with id: " + id);
+            User dummyUser = new User();
+            dummyUser.setId(Long.parseLong(id));
+            userDao.delete(dummyUser);
+            log.info("Deleted carListing with id: " + id + " Successfully");
+        } catch (RepositoryException e) {
+            log.error(e.getMessage());
+            objectMapper.writeValue(resp.getOutputStream(), e.getMessage());
+        }
     }
 
     @Override
@@ -105,11 +119,16 @@ public class UserServlet extends HttpServlet {
         requestedNewUser.setEmail(incomingUserDto.getEmail());
         requestedNewUser.setFullName(incomingUserDto.getFullName());
 
-        User user = userDao.update(requestedNewUser);
-        if (user == null) {
-            resp.setStatus(400);
-        } else {
-            resp.setStatus(200);
+        try {
+            User user = userDao.update(requestedNewUser);
+            if (user == null) {
+                resp.setStatus(400);
+            } else {
+                resp.setStatus(200);
+            }
+        } catch (RepositoryException e) {
+            log.error(e.getMessage());
+            objectMapper.writeValue(resp.getOutputStream(), e.getMessage());
         }
     }
 }

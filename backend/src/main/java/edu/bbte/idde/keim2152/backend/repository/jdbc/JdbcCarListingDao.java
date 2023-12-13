@@ -1,9 +1,9 @@
 package edu.bbte.idde.keim2152.backend.repository.jdbc;
 
 import com.zaxxer.hikari.HikariDataSource;
-import edu.bbte.idde.keim2152.backend.dto.IncomingCarDto;
 import edu.bbte.idde.keim2152.backend.model.CarListing;
 import edu.bbte.idde.keim2152.backend.repository.CarListingDao;
+import edu.bbte.idde.keim2152.backend.repository.RepositoryException;
 import lombok.extern.slf4j.Slf4j;
 
 import java.sql.*;
@@ -12,7 +12,6 @@ import java.util.Collection;
 import java.util.List;
 
 @Slf4j
-@SuppressWarnings("ResultOfMethodCallIgnored")
 public class JdbcCarListingDao implements CarListingDao {
     HikariDataSource dataSource = ConnectionManager.getDataSource();
 
@@ -37,22 +36,23 @@ public class JdbcCarListingDao implements CarListingDao {
             preparedStatement.executeUpdate();
 
             ResultSet resultSet = preparedStatement.getGeneratedKeys();
+            CarListing newCarlisting = null;
             if (resultSet.next()) {
-                carListing.setId(resultSet.getLong("id"));
+                newCarlisting = mapResultSetToCarListing(resultSet);
             }
-            log.info("Car Listing Inserted Successfully: " + carListing);
-            return carListing;
+            log.info("Car Listing Inserted Successfully: " + newCarlisting);
+            return newCarlisting;
 
         } catch (SQLException e) {
-            log.error("Insertion Failed: " + e.getMessage());
+            String exceptionMsg = "Insertion Failed: " + e.getMessage();
+            log.error(exceptionMsg);
+            throw new RepositoryException(exceptionMsg);
         }
-
-        return null;
     }
 
     @Override
-    public CarListing update(IncomingCarDto carListingDTO, Long id) {
-        log.info("Updating car listing with id: " + id + " to " + carListingDTO);
+    public CarListing update(CarListing carListing) {
+        log.info("Updating car listing with id: " + carListing.getId() + " to " + carListing);
         try (Connection connection = dataSource.getConnection()) {
             PreparedStatement preparedStatement = connection.prepareStatement(
                     "UPDATE cars SET make = ?, model = ?, price = ?, mileage = ?, "
@@ -60,41 +60,43 @@ public class JdbcCarListingDao implements CarListingDao {
                     Statement.RETURN_GENERATED_KEYS
             );
 
-            preparedStatement.setString(1, carListingDTO.getMake());
-            preparedStatement.setString(2, carListingDTO.getModel());
-            preparedStatement.setFloat(3, carListingDTO.getPrice());
-            preparedStatement.setInt(4, carListingDTO.getMileage());
-            preparedStatement.setInt(5, carListingDTO.getYearOfManufacture());
-            preparedStatement.setString(6, carListingDTO.getPhoneNumber());
-            preparedStatement.setLong(7, id);
-
+            preparedStatement.setString(1, carListing.getMake());
+            preparedStatement.setString(2, carListing.getModel());
+            preparedStatement.setFloat(3, carListing.getPrice());
+            preparedStatement.setInt(4, carListing.getMileage());
+            preparedStatement.setInt(5, carListing.getYearOfManufacture());
+            preparedStatement.setString(6, carListing.getPhoneNumber());
+            preparedStatement.setLong(7, carListing.getId());
             preparedStatement.executeUpdate();
 
-            log.info("Car Listing Updated Successfully: " + carListingDTO);
-            return findById(id);
+            log.info("Car Listing Updated Successfully: " + carListing);
+            return carListing;
 
         } catch (SQLException e) {
-            log.error("Update Failed: " + e.getMessage());
+            String exceptionMsg = "Update Failed: " + e.getMessage();
+            log.error(exceptionMsg);
+            throw new RepositoryException(exceptionMsg);
         }
-        return null;
     }
 
     @Override
-    public void deleteById(Long id) {
-        log.info("Deleting car listing with id: " + id);
+    public void delete(CarListing carListing) {
+        log.info("Deleting car listing with id: " + carListing.getId());
         try (Connection connection = dataSource.getConnection()) {
             PreparedStatement preparedStatement = connection.prepareStatement(
                     "DELETE FROM cars WHERE id = ?;",
                     Statement.RETURN_GENERATED_KEYS
             );
 
-            preparedStatement.setLong(1, id);
+            preparedStatement.setLong(1, carListing.getId());
             preparedStatement.executeUpdate();
 
-            log.info("Car Listing Deleted Successfully with id: " + id);
+            log.info("Car Listing Deleted Successfully with id: " + carListing.getId());
 
         } catch (SQLException e) {
-            log.error("Deletion Failed: " + e.getMessage());
+            String exceptionMsg = "Deletion Failed: " + e.getMessage();
+            log.error(exceptionMsg);
+            throw new RepositoryException(exceptionMsg);
         }
     }
 
@@ -116,9 +118,10 @@ public class JdbcCarListingDao implements CarListingDao {
             }
 
         } catch (SQLException e) {
-            log.error("Finding Car Listing Failed: " + e.getMessage());
+            String exceptionMsg = "Finding Car Listing Failed: " + e.getMessage();
+            log.error(exceptionMsg);
+            throw new RepositoryException(exceptionMsg);
         }
-
         return null;
     }
 
@@ -143,9 +146,10 @@ public class JdbcCarListingDao implements CarListingDao {
             return carListings;
 
         } catch (SQLException e) {
-            log.error("Finding Car Listings by Make Failed: " + e.getMessage());
+            String exceptionMsg = "Finding Car Listings by Make Failed: " + e.getMessage();
+            log.error(exceptionMsg);
+            throw new RepositoryException(exceptionMsg);
         }
-        return new ArrayList<>();
     }
 
     @Override
@@ -166,9 +170,10 @@ public class JdbcCarListingDao implements CarListingDao {
             }
             return carListings;
         } catch (SQLException e) {
-            log.error("Finding Car Listings Failed: " + e.getMessage());
+            String exceptionMsg = "Finding Car Listings Failed: " + e.getMessage();
+            log.error(exceptionMsg);
+            throw new RepositoryException(exceptionMsg);
         }
-        return new ArrayList<>();
     }
 
     private CarListing mapResultSetToCarListing(ResultSet resultSet) throws SQLException {
@@ -183,4 +188,5 @@ public class JdbcCarListingDao implements CarListingDao {
         carListing.setUserId(resultSet.getLong("user_id"));
         return carListing;
     }
+
 }
