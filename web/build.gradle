@@ -1,0 +1,29 @@
+plugins {
+    id 'war'
+}
+
+dependencies {
+    implementation project(path: ':backend')
+    compileOnly group: 'jakarta.servlet', name: 'jakarta.servlet-api', version: '5.0.0'
+    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.12.7.1'
+    implementation 'javax.servlet:jstl:1.2'
+    implementation group: 'org.thymeleaf', name: 'thymeleaf', version: '3.1.1.RELEASE'
+
+    // Lombok
+    compileOnly group: 'org.projectlombok', name: 'lombok', version: '1.18.30'
+    annotationProcessor group: 'org.projectlombok', name: 'lombok', version: '1.18.30'
+
+}
+
+def deploymentName = 'keim2152-web'
+def tomcatHome = System.getenv('CATALINA_HOME')
+logger.quiet("Tomcat home detected as '${tomcatHome}'")
+
+task deploy(type: Copy, dependsOn: 'war') {
+    doFirst {
+        if (!tomcatHome) throw new InvalidUserDataException("Tomcat home (CATALINA_HOME) not set")
+    }
+    from war.archiveFile
+    rename war.archiveFileName.get(), "${deploymentName}.war"
+    into "${tomcatHome}/webapps"
+}

@@ -5,6 +5,7 @@ import edu.bbte.idde.keim2152.backend.repository.CarListingDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -18,7 +19,6 @@ public class InMemoryCarListingDao implements CarListingDao {
     @Override
     public CarListing create(CarListing carListing) {
         Long currentId = lastId.getAndIncrement();
-        carListing.setId(currentId);
 
         if (findById(currentId) != null) {
             logger.error("Car listing already exists with the same id: " + currentId);
@@ -31,18 +31,31 @@ public class InMemoryCarListingDao implements CarListingDao {
 
     @Override
     public CarListing update(CarListing carListing) {
-        database.replace(carListing.getId(), carListing);
+        if (findById(carListing.getId()) == null) {
+            return null;
+        }
+
+        CarListing newCarListing = new CarListing();
+        newCarListing.setMake(carListing.getMake());
+        newCarListing.setModel(carListing.getModel());
+        newCarListing.setPrice(carListing.getPrice());
+        newCarListing.setMileage(carListing.getMileage());
+        newCarListing.setPhoneNumber(carListing.getPhoneNumber());
+        newCarListing.setYearOfManufacture(carListing.getYearOfManufacture());
+        newCarListing.setId(carListing.getId());
+
+        database.replace(carListing.getId(), newCarListing);
         logger.info("Car listing updated successfully!");
-        return carListing;
+        return newCarListing;
     }
 
     @Override
-    public void deleteById(Long id) {
-        if (findById(id) == null) {
-            logger.error("Car listing with given id: " + id + " not found!");
+    public void delete(CarListing carListing) {
+        if (findById(carListing.getId()) == null) {
+            logger.error("Car listing with given id: " + carListing.getId() + " not found!");
             return;
         }
-        database.remove(id);
+        database.remove(carListing.getId());
         logger.info("Car listing deleted successfully!");
     }
 
@@ -52,6 +65,11 @@ public class InMemoryCarListingDao implements CarListingDao {
             return database.get(id);
         }
         return null;
+    }
+
+    @Override
+    public Collection<CarListing> findByMake(String make) {
+        return new ArrayList<>();
     }
 
     @Override
