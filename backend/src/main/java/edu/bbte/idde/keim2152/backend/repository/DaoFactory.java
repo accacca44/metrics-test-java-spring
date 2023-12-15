@@ -2,6 +2,7 @@ package edu.bbte.idde.keim2152.backend.repository;
 
 import edu.bbte.idde.keim2152.backend.config.Config;
 import edu.bbte.idde.keim2152.backend.config.ConfigFactory;
+import edu.bbte.idde.keim2152.backend.repository.inmemorydb.InMemoryDaoFactory;
 import edu.bbte.idde.keim2152.backend.repository.jdbc.JdbcDaoFactory;
 import lombok.extern.slf4j.Slf4j;
 
@@ -15,11 +16,12 @@ public abstract class DaoFactory {
 
             // @TODO Rebase to get inMemoryDao
             if ("memory".equals(config.getJdbcDriverClass())) {
-                log.info("Now using dev profile");
+                log.info("Now using dev profile: InMemory");
+                INSTANCE = InMemoryDaoFactory.getInstance();
             } else {
-                log.info("Now using prod profile");
+                INSTANCE = new JdbcDaoFactory();
+                log.info("Now using prod profile: JDCB");
             }
-            INSTANCE = new JdbcDaoFactory();
         }
 
         return INSTANCE;

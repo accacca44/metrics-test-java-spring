@@ -24,6 +24,7 @@ public class InMemoryCarListingDao implements CarListingDao {
             logger.error("Car listing already exists with the same id: " + currentId);
         }
 
+        carListing.setId(currentId);
         database.put(currentId, carListing);
         logger.info("Database updated with new a new car listing: " + carListing);
         return carListing;
