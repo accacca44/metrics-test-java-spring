@@ -16,5 +16,5 @@ public interface CarListingMapper {
 
     CarListingReducedDto domainToReducedOutgoing(CarListing carListing);
 
-    Collection<CarListingReducedDto> domainsToGeneralOutgoings(Collection<CarListing> carListings);
+    Collection<CarListingReducedDto> domainsToReducedOutgoings(Collection<CarListing> carListings);
 }

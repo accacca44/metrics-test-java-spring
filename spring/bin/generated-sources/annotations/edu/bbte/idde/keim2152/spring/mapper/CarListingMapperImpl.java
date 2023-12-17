@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2023-12-17T18:59:47+0200",
+    date = "2023-12-17T23:15:29+0200",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.36.0.v20231114-0937, environment: Java 17.0.9 (Eclipse Adoptium)"
 )
 @Component
@@ -71,7 +71,7 @@ public class CarListingMapperImpl implements CarListingMapper {
     }
 
     @Override
-    public Collection<CarListingReducedDto> domainsToGeneralOutgoings(Collection<CarListing> carListings) {
+    public Collection<CarListingReducedDto> domainsToReducedOutgoings(Collection<CarListing> carListings) {
         if ( carListings == null ) {
             return null;
         }
