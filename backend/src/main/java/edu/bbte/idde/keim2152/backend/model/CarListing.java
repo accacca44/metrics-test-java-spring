@@ -14,6 +14,5 @@ public class CarListing extends BaseEntity {
     private Integer mileage;
     private Integer yearOfManufacture;
     private String phoneNumber;
-    private Long userId;
 }
 
