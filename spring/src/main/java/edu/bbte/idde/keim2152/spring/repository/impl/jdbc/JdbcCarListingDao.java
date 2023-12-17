@@ -22,7 +22,7 @@ import java.sql.SQLException;
 @Repository
 @Profile({"prod"})
 @RequiredArgsConstructor
-public class JdbcCarListingDao implements CarListingDao{
+public class JdbcCarListingDao implements CarListingDao {
     private final HikariDataSource dataSource;
 
     @Override
@@ -80,7 +80,7 @@ public class JdbcCarListingDao implements CarListingDao{
             preparedStatement.setLong(7, carListing.getId());
             
             int recordsUpdated = preparedStatement.executeUpdate();
-            if(recordsUpdated == 0) {
+            if (recordsUpdated == 0) {
                 throw new RepositoryException("Error updating car listing!");
             }
 
@@ -145,7 +145,7 @@ public class JdbcCarListingDao implements CarListingDao{
     }
 
     @Override
-    public Collection <CarListing> findByMake(String make) {
+    public Collection<CarListing> findByMake(String make) {
 
         String query = "SELECT * FROM cars WHERE make = ?";
         try (Connection connection = dataSource.getConnection()) {
