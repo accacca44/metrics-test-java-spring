@@ -1,6 +1,7 @@
 package edu.bbte.idde.keim2152.spring.model.dto.incoming;
 
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -15,19 +16,17 @@ public class CarListingIncomingDto {
     @Size(min = 1, max = 32)
     private String model;
 
-    @NotEmpty
+    @NotNull
     @Positive
     private Float price;
     
-    @NotEmpty
+    @NotNull
     @Positive
     private Integer mileage;
     
-    @NotEmpty
-    @Size(min = 1800, max = 2030)
+    @NotNull
     private Integer yearOfManufacture;
     
     @NotEmpty
-    @Size(min = 5, max = 12)
     private String phoneNumber;
 }

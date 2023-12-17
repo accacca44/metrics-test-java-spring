@@ -2,7 +2,6 @@ package edu.bbte.idde.keim2152.spring.service.impl;
 
 import java.util.Collection;
 
-import org.springframework.boot.autoconfigure.web.reactive.error.DefaultErrorWebExceptionHandler;
 import org.springframework.stereotype.Service;
 
 import edu.bbte.idde.keim2152.spring.mapper.CarListingMapper;
@@ -22,7 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class CarListingServiceImpl implements CarListingService{
+public class CarListingServiceImpl implements CarListingService {
 
     private final CarListingDao carListingDao;
     private final CarListingMapper carListingMapper;
@@ -31,7 +30,7 @@ public class CarListingServiceImpl implements CarListingService{
     public CarListingDetailedDto create(CarListingIncomingDto carListingIncomingDto) {
         CarListing carListing = carListingMapper.carListingIncomingToDomain(carListingIncomingDto);
 
-        try{
+        try {
             carListing = carListingDao.create(carListing);
             return carListingMapper.domainToDetailedOutgoing(carListing);
         } catch (RepositoryException e) {
@@ -63,7 +62,7 @@ public class CarListingServiceImpl implements CarListingService{
         CarListing carListing = new CarListing();
         carListing.setId(id);
         
-        try{
+        try {
             carListingDao.delete(carListing);
         } catch (EntityNotFoundException e) {
             log.trace("Error deleting carlisting", e);
@@ -79,10 +78,10 @@ public class CarListingServiceImpl implements CarListingService{
         try {
             CarListing carListing = carListingDao.findById(id);
             return carListingMapper.domainToDetailedOutgoing(carListing);
-        } catch ( EntityNotFoundException e) {
+        } catch (EntityNotFoundException e) {
             log.trace("Error finding carlisting", e);
             throw new ServiceEntityNotFoundException("Error finding carlisting", e);
-        } catch ( RepositoryException e) {
+        } catch (RepositoryException e) {
             log.trace("Error finding carlisting", e);
             throw new ServiceException("Error finding carlisting", e);
         }
@@ -93,7 +92,7 @@ public class CarListingServiceImpl implements CarListingService{
         try {
             Collection<CarListing> carListings = carListingDao.findAll();
             return carListingMapper.domainsToReducedOutgoings(carListings);
-        } catch ( RepositoryException e) {
+        } catch (RepositoryException e) {
             log.trace("Error finding all carlistings", e);
             throw new ServiceException("Error finding all carlistings", e);
         }

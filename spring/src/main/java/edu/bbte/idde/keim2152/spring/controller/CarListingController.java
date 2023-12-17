@@ -10,8 +10,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fasterxml.jackson.databind.deser.std.CollectionDeserializer;
-
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingDetailedDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
@@ -61,7 +59,8 @@ public class CarListingController {
     }
 
     @PostMapping
-    public CarListingDetailedDto create(@RequestBody @Valid CarListingIncomingDto carListingIncomingDto) {
+    public CarListingDetailedDto create(@RequestBody @Valid 
+        CarListingIncomingDto carListingIncomingDto) {
         log.info("POST /api/carlistings");
         CarListingDetailedDto carListingDetailedDto = carListingService.create(carListingIncomingDto);
 
@@ -70,7 +69,8 @@ public class CarListingController {
     }
 
     @PutMapping("/{id}")
-    public CarListingDetailedDto update(@PathVariable Long id, @RequestBody @Valid CarListingIncomingDto carListingIncomingDto) {
+    public CarListingDetailedDto update(@PathVariable Long id, 
+        @RequestBody @Valid CarListingIncomingDto carListingIncomingDto) {
         log.info("PUT /api/carlistings/" + id);
         CarListingDetailedDto carListingDetailedDto = carListingService.update(id, carListingIncomingDto);
 
@@ -78,7 +78,7 @@ public class CarListingController {
         return carListingDetailedDto;
     }
 
-    @DeleteMapping("{id}")
+    @DeleteMapping("/{id}")
     public ResponseMessageDto delete(@PathVariable Long id) {
         log.info("DELETE /api/carlistings/" + id);
         carListingService.delete(id);

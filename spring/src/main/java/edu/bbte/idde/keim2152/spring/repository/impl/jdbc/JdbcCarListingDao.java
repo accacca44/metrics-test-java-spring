@@ -1,6 +1,5 @@
 package edu.bbte.idde.keim2152.spring.repository.impl.jdbc;
 
-import com.zaxxer.hikari.HikariDataSource;
 import edu.bbte.idde.keim2152.spring.model.domain.CarListing;
 import edu.bbte.idde.keim2152.spring.repository.CarListingDao;
 import edu.bbte.idde.keim2152.spring.repository.exception.RepositoryException;
@@ -28,8 +27,8 @@ public class JdbcCarListingDao implements CarListingDao {
 
     @Override
     public CarListing create(CarListing carListing) {
-        String query = "INSERT INTO cars(make, model, price, mileage, year_of_manufacture, phone_number, user_id) "
-                            + "VALUES (?, ?, ?, ?, ?, ?, ?);";
+        String query = "INSERT INTO cars(make, model, price, mileage, year_of_manufacture, phone_number) "
+                            + "VALUES (?, ?, ?, ?, ?, ?);";
 
         try (Connection connection = dataSource.getConnection()) {
             PreparedStatement preparedStatement = connection.prepareStatement(

@@ -5,11 +5,11 @@ import edu.bbte.idde.keim2152.spring.repository.CarListingDao;
 import edu.bbte.idde.keim2152.spring.repository.exception.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
@@ -24,10 +24,7 @@ public class InMemoryCarListingDao implements CarListingDao {
     @Override
     public CarListing create(CarListing carListing) {
         Long currentId = lastId.getAndIncrement();
-
-        if (findById(currentId) != null) {
-            log.error("Car listing already exists with the same id: " + currentId);
-        }
+        carListing.setId(currentId);
 
         database.put(currentId, carListing);
         log.info("Database updated with new a new car listing: " + carListing);
@@ -75,7 +72,7 @@ public class InMemoryCarListingDao implements CarListingDao {
 
     @Override
     public Collection<CarListing> findByMake(String make) {
-        return new ArrayList<>();
+        return database.values().stream().filter(e -> e.getMake().equals(make)).collect(Collectors.toList());
     }
 
     @Override
