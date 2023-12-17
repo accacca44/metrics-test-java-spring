@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Collection;
 import java.util.ArrayList;
 import java.util.List;
+import javax.sql.DataSource;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -23,7 +24,7 @@ import java.sql.SQLException;
 @Profile({"prod"})
 @RequiredArgsConstructor
 public class JdbcCarListingDao implements CarListingDao {
-    private final HikariDataSource dataSource;
+    private final DataSource dataSource;
 
     @Override
     public CarListing create(CarListing carListing) {
