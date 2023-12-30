@@ -11,8 +11,7 @@ create table cars (
       price integer,
       mileage integer,
       year_of_manufacture integer,
-      phone_number varchar(32),
-      user_id integer references users(id)
+      phone_number varchar(32)
 );
 
 select * from users;

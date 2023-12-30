@@ -1,0 +1,10 @@
+jdbc:
+  driver-class: "org.postgresql.Driver"
+  url: "jdbc:postgresql://localhost:5432/carlistings"
+  username: "user"
+  password: "password"
+  pool-size: 5
+
+logging:
+  level:
+    root: info
