@@ -1,0 +1,20 @@
+package edu.bbte.idde.keim2152.spring.mapper;
+
+import org.mapstruct.Mapper;
+import java.util.Collection;
+
+import edu.bbte.idde.keim2152.spring.model.domain.User;
+import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserIncomingDto;
+import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserDetailedDto;
+import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserReducedDto;
+
+@Mapper(componentModel = "spring")
+public interface UserMapper {
+    User userIncomingToDomain(UserIncomingDto userDto);
+
+    UserDetailedDto domainToDetailedOutgoing(User user);
+
+    UserReducedDto domainToReducedOutgoing(User user);
+
+    Collection<UserReducedDto> domainsToReducedOutgoings(Collection<User> users);
+}

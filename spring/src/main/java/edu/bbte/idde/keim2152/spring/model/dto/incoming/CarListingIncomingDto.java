@@ -29,4 +29,7 @@ public class CarListingIncomingDto {
     
     @NotEmpty
     private String phoneNumber;
+
+    @NotEmpty
+    private Long userId;
 }

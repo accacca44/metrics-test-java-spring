@@ -8,4 +8,5 @@ public class CarListingReducedDto {
     String make;
     String model;
     Float price;
+    UserReducedDto user;  
 }

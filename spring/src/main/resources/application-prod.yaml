@@ -8,3 +8,7 @@ jdbc:
 logging:
   level:
     root: info
+
+jpa:
+  hibernate:
+    ddl-auto: create
