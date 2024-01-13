@@ -22,6 +22,11 @@ public class User extends BaseEntity {
     private String fullName;
     private String email;
 
+    public User(Long id) {
+        super();
+        this.id = id;
+    }
+
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = {CascadeType.MERGE})
     private List<CarListing> carListings;
 }

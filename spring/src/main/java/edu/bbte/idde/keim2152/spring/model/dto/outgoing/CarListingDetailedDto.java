@@ -11,5 +11,5 @@ public class CarListingDetailedDto {
     private Integer mileage;
     private Integer yearOfManufacture;
     private String phoneNumber;
-    private UserReducedDto user;
+    private Long userId;
 }

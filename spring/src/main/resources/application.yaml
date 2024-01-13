@@ -1,2 +1,2 @@
-spring.profiles.active: ${prod, jpa}
+spring.profiles.active: prod, jpa
 spring.jpa.show-sql: true

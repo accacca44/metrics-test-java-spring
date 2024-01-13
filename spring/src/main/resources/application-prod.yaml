@@ -1,14 +1,15 @@
-jdbc:
-  driver-class: "org.postgresql.Driver"
-  url: "jdbc:postgresql://localhost:5432/carlistings"
-  username: "user"
-  password: "password"
-  pool-size: 5
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    username: user
+    password: password
+    url: jdbc:postgresql://localhost:5432/carlistings
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    hibernate:
+      ddl-auto: create
 
 logging:
   level:
     root: info
-
-jpa:
-  hibernate:
-    ddl-auto: create

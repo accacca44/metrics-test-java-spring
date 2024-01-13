@@ -2,6 +2,7 @@ package edu.bbte.idde.keim2152.spring.service.impl;
 
 import java.util.Collection;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import edu.bbte.idde.keim2152.spring.mapper.CarListingMapper;
@@ -21,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@Profile({"!jpa"})
 public class CarListingServiceImpl implements CarListingService {
 
     private final CarListingDao carListingDao;

@@ -30,6 +30,6 @@ public class CarListingIncomingDto {
     @NotEmpty
     private String phoneNumber;
 
-    @NotEmpty
+    @NotNull
     private Long userId;
 }

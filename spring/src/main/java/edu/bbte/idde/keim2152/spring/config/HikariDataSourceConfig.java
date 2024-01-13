@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 @Configuration
-@Profile("prod")
+@Profile("prod, jpa")
 public class HikariDataSourceConfig {
     @Value("${jdbc.driver-class}")
     private String jdbcDriverClass;
