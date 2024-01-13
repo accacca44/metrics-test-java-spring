@@ -2,6 +2,9 @@ package edu.bbte.idde.keim2152.spring.service;
 
 import java.util.Collection;
 
+import edu.bbte.idde.keim2152.spring.model.domain.CarListing;
+import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
+import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserCarlistingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserDetailedDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserReducedDto;
@@ -19,4 +22,8 @@ public interface UserService {
     Collection<UserReducedDto> findAll();
 
     Collection<UserReducedDto> findByEmail(String name);
+
+    UserDetailedDto createCarListing(Long userId, UserCarlistingIncomingDto userCarlistingIncomingDto);
+
+    UserDetailedDto deleteCarListing(Long userId, Long carListingId);
 }

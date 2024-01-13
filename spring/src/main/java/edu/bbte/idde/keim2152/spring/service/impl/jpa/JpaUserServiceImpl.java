@@ -7,11 +7,16 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
+import edu.bbte.idde.keim2152.spring.mapper.CarListingMapper;
 import edu.bbte.idde.keim2152.spring.mapper.UserMapper;
+import edu.bbte.idde.keim2152.spring.model.domain.CarListing;
 import edu.bbte.idde.keim2152.spring.model.domain.User;
+import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
+import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserCarlistingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserDetailedDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserReducedDto;
+import edu.bbte.idde.keim2152.spring.repository.impl.jpa.JpaCarListingDao;
 import edu.bbte.idde.keim2152.spring.repository.impl.jpa.JpaUserDao;
 import edu.bbte.idde.keim2152.spring.service.UserService;
 import edu.bbte.idde.keim2152.spring.service.exception.ServiceEntityNotFoundException;
@@ -26,6 +31,8 @@ import lombok.extern.slf4j.Slf4j;
 public class JpaUserServiceImpl implements UserService{
     private final JpaUserDao jpaUserDao;
     private final UserMapper userMapper;
+    private final JpaCarListingDao jpaCarListingDao;
+    private final CarListingMapper carListingMapper;
 
 
     @Override
@@ -135,6 +142,69 @@ public class JpaUserServiceImpl implements UserService{
         } catch (DataAccessException e) {
             log.trace("Error finding users", e);
             throw new ServiceException("Error finding users", e);
+        }
+    }
+
+    @Override
+    public UserDetailedDto createCarListing(Long userId, UserCarlistingIncomingDto userCarlistingIncomingDto) {
+        try {
+            User user = jpaUserDao.findById(userId).get();
+            CarListing carListing = carListingMapper.userCarlistingToDomain(userCarlistingIncomingDto);
+            carListing.setUser(user);
+            var updatedCarListing = jpaCarListingDao.save(carListing);
+
+            var carListings = user.getCarListings();
+            carListings.add(updatedCarListing);
+            user.setCarListings(carListings);
+            user = jpaUserDao.save(user);
+            return userMapper.domainToDetailedOutgoing(user);
+        } catch (DataAccessException e) {
+            log.trace("Error creating carlisting", e);
+            throw new ServiceException("Error creating carlisting", e);
+        }
+    }
+
+    @Override
+    public UserDetailedDto deleteCarListing(Long userId, Long carListingId) {
+        Optional<User> userOptional;
+        Optional<CarListing> carListingOptional;
+
+        try {
+            userOptional = jpaUserDao.findById(userId);
+        } catch (DataAccessException e) {
+            log.trace("Error deleting carlisting", e);
+            throw new ServiceException("Error deleting carlisting", e);
+        }
+
+        if (userOptional.isEmpty()) {
+            log.trace("Error deleting carlisting");
+            throw new ServiceEntityNotFoundException("Error deleting carlisting");
+        }
+
+        try {
+            carListingOptional = jpaCarListingDao.findById(carListingId);
+        } catch (DataAccessException e) {
+            log.trace("Error deleting carlisting", e);
+            throw new ServiceException("Error deleting carlisting", e);
+        }
+
+        if (carListingOptional.isEmpty()) {
+            log.trace("Error deleting carlisting");
+            throw new ServiceEntityNotFoundException("Error deleting carlisting");
+        }
+
+        try {
+            var user = userOptional.get();
+            var carListing = carListingOptional.get();
+            var carListings = user.getCarListings();
+            carListings.remove(carListing);
+            user.setCarListings(carListings);
+            user = jpaUserDao.save(user);
+            jpaCarListingDao.delete(carListing);
+            return userMapper.domainToDetailedOutgoing(user);
+        } catch (DataAccessException e) {
+            log.trace("Error deleting carlisting", e);
+            throw new ServiceException("Error deleting carlisting", e);
         }
     }
 }
