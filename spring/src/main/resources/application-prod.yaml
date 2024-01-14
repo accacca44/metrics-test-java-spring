@@ -5,6 +5,7 @@ spring:
     password: password
     url: jdbc:postgresql://localhost:5432/carlistings
     hikari:
+      enabled: true
       maximum-pool-size: 5
   jpa:
     hibernate:
