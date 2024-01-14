@@ -9,21 +9,21 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 @Configuration
-@Profile("prod, jpa")
+@Profile("prod, !jpa")
 public class HikariDataSourceConfig {
-    @Value("${jdbc.driver-class}")
+    @Value("${spring.datasource.driver-class-name}")
     private String jdbcDriverClass;
     
-    @Value("${jdbc.url}")
+    @Value("${spring.datasource.url}")
     private String jdbcUrl;
     
-    @Value("${jdbc.username}")
+    @Value("${spring.datasource.username}")
     private String jdbcUsername;
     
-    @Value("${jdbc.password}")
+    @Value("${spring.datasource.password}")
     private String jdbcPassword;
     
-    @Value("${jdbc.pool-size}")
+    @Value("${spring.datasource.hikari.maximum-pool-size}")
     private Integer jdbcPoolSize;
     
 
