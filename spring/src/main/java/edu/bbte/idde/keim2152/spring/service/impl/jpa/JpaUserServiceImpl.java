@@ -11,7 +11,6 @@ import edu.bbte.idde.keim2152.spring.mapper.CarListingMapper;
 import edu.bbte.idde.keim2152.spring.mapper.UserMapper;
 import edu.bbte.idde.keim2152.spring.model.domain.CarListing;
 import edu.bbte.idde.keim2152.spring.model.domain.User;
-import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserCarlistingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserDetailedDto;
@@ -28,7 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 @Profile({"jpa"})
 @AllArgsConstructor
 @Slf4j
-public class JpaUserServiceImpl implements UserService{
+public class JpaUserServiceImpl implements UserService {
     private final JpaUserDao jpaUserDao;
     private final UserMapper userMapper;
     private final JpaCarListingDao jpaCarListingDao;
@@ -171,29 +170,17 @@ public class JpaUserServiceImpl implements UserService{
 
         try {
             userOptional = jpaUserDao.findById(userId);
-        } catch (DataAccessException e) {
-            log.trace("Error deleting carlisting", e);
-            throw new ServiceException("Error deleting carlisting", e);
-        }
-
-        if (userOptional.isEmpty()) {
-            log.trace("Error deleting carlisting");
-            throw new ServiceEntityNotFoundException("Error deleting carlisting");
-        }
-
-        try {
+            
+            if (userOptional.isEmpty()) {
+                log.trace("Error deleting carlisting");
+                throw new ServiceEntityNotFoundException("Error deleting carlisting");
+            }
             carListingOptional = jpaCarListingDao.findById(carListingId);
-        } catch (DataAccessException e) {
-            log.trace("Error deleting carlisting", e);
-            throw new ServiceException("Error deleting carlisting", e);
-        }
+            if (carListingOptional.isEmpty()) {
+                log.trace("Error deleting carlisting");
+                throw new ServiceEntityNotFoundException("Error deleting carlisting");
+            }
 
-        if (carListingOptional.isEmpty()) {
-            log.trace("Error deleting carlisting");
-            throw new ServiceEntityNotFoundException("Error deleting carlisting");
-        }
-
-        try {
             var user = userOptional.get();
             var carListing = carListingOptional.get();
             var carListings = user.getCarListings();
@@ -202,9 +189,11 @@ public class JpaUserServiceImpl implements UserService{
             user = jpaUserDao.save(user);
             jpaCarListingDao.delete(carListing);
             return userMapper.domainToDetailedOutgoing(user);
+
         } catch (DataAccessException e) {
             log.trace("Error deleting carlisting", e);
             throw new ServiceException("Error deleting carlisting", e);
         }
+
     }
 }

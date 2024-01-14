@@ -21,12 +21,12 @@ import lombok.AllArgsConstructor;
 public class User extends BaseEntity {
     private String fullName;
     private String email;
-
+    
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = {CascadeType.MERGE})
+    private List<CarListing> carListings;
+    
     public User(Long id) {
         super();
         this.id = id;
     }
-
-    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = {CascadeType.MERGE})
-    private List<CarListing> carListings;
 }

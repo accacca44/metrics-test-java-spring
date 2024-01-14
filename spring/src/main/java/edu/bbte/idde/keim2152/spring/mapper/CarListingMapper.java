@@ -15,10 +15,10 @@ import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
 @Mapper(componentModel = "spring", imports = {User.class})
 public interface CarListingMapper {
 
-    @Mapping( target = "user", expression = "java(new User(carListingDto.getUserId()))")
+    @Mapping(target = "user", expression = "java(new User(carListingDto.getUserId()))")
     CarListing carListingIncomingToDomain(CarListingIncomingDto carListingDto);
 
-    @Mapping( target = "userId", expression = "java(carListing.getUser().getId())")
+    @Mapping(target = "userId", expression = "java(carListing.getUser().getId())")
     CarListingDetailedDto domainToDetailedOutgoing(CarListing carListing);
 
     CarListingReducedDto domainToReducedOutgoing(CarListing carListing);

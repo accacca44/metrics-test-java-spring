@@ -10,6 +10,6 @@ import edu.bbte.idde.keim2152.spring.model.domain.CarListing;
 
 @Repository
 @Profile({"jpa"})
-public interface JpaCarListingDao extends JpaRepository<CarListing, Long>{
+public interface JpaCarListingDao extends JpaRepository<CarListing, Long> {
     Collection<CarListing> findAllByMake(String make);
 }

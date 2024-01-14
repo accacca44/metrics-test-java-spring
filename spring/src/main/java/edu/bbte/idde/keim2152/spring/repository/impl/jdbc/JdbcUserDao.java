@@ -11,11 +11,9 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
-import org.hibernate.proxy.EntityNotFoundDelegate;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
-import edu.bbte.idde.keim2152.spring.model.domain.CarListing;
 import edu.bbte.idde.keim2152.spring.model.domain.User;
 import edu.bbte.idde.keim2152.spring.repository.UserDao;
 import edu.bbte.idde.keim2152.spring.repository.exception.EntityNotFoundException;
@@ -184,7 +182,7 @@ public class JdbcUserDao implements UserDao {
             while (resultSet.next()) {
                 users.add(mapResultSetToUser(resultSet));
             }
-            if (users.size() < 1) {
+            if (users.isEmpty()) {
                 throw new EntityNotFoundException("Error finding user!");
             }
 

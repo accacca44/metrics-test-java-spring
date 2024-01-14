@@ -10,6 +10,6 @@ import edu.bbte.idde.keim2152.spring.model.domain.User;
 
 @Repository
 @Profile({"jpa"})
-public interface JpaUserDao extends JpaRepository<User, Long>{
+public interface JpaUserDao extends JpaRepository<User, Long> {
     Collection<User> findAllByEmail(String email);
 }

@@ -39,6 +39,7 @@ public class JpaCarListingServiceImpl implements CarListingService {
             throw new ServiceException("Error creating carlisting", e);
         }
     }
+
     @Override
     public CarListingDetailedDto update(Long id, CarListingIncomingDto carListingIncomingDto) {
         CarListing carListing = carListingMapper.carListingIncomingToDomain(carListingIncomingDto);
@@ -125,6 +126,7 @@ public class JpaCarListingServiceImpl implements CarListingService {
             throw new ServiceException("Error finding carlisting", e);
         }
     }
+    
     @Override
     public Collection<CarListingReducedDto> findByMake(String make) {
         try {

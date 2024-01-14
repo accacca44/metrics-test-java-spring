@@ -107,7 +107,7 @@ public class UserServiceImpl implements UserService {
     public Collection<UserReducedDto> findByEmail(String email) {
         try {
             User user = userDao.findByEmail(email);
-            List<User> users = new ArrayList<User>(); 
+            List<User> users = new ArrayList<>(); 
             users.add(user);
             return userMapper.domainsToReducedOutgoings(users);
         } catch (RepositoryException e) {

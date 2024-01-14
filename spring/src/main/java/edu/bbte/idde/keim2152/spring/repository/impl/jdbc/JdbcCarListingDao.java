@@ -27,8 +27,8 @@ public class JdbcCarListingDao implements CarListingDao {
 
     @Override
     public CarListing create(CarListing carListing) {
-        String query = "INSERT INTO cars(make, model, price, mileage, year_of_manufacture, phone_number) "
-                            + "VALUES (?, ?, ?, ?, ?, ?);";
+        String query = "INSERT INTO cars(make, model, price, mileage, year_of_manufacture, phone_number, user_id) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, 1);";
 
         try (Connection connection = dataSource.getConnection()) {
             PreparedStatement preparedStatement = connection.prepareStatement(

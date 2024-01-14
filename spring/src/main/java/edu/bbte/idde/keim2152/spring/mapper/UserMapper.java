@@ -12,8 +12,8 @@ import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserReducedDto;
 
 @Mapper(componentModel = "spring", imports = {User.class})
 public interface UserMapper {
-    @Mapping( target = "carListings", ignore = true)
-    @Mapping( target = "id", ignore = true)
+    @Mapping(target = "carListings", ignore = true)
+    @Mapping(target = "id", ignore = true)
     User userIncomingToDomain(UserIncomingDto userDto);
 
     UserDetailedDto domainToDetailedOutgoing(User user);
