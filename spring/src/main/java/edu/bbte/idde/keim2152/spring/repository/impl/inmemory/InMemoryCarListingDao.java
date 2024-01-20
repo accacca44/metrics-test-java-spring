@@ -16,7 +16,7 @@ import org.springframework.stereotype.Repository;
 
 @Slf4j
 @Repository
-@Profile("dev")
+@Profile({"dev"})
 public class InMemoryCarListingDao implements CarListingDao {
     private final Map<Long, CarListing> database = new ConcurrentHashMap<>();
     private final AtomicLong lastId = new AtomicLong(1L);
@@ -29,6 +29,7 @@ public class InMemoryCarListingDao implements CarListingDao {
         database.put(currentId, carListing);
         log.info("Database updated with new a new car listing: " + carListing);
         return carListing;
+
     }
 
     @Override
