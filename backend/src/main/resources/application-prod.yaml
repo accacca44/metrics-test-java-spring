@@ -1,5 +1,0 @@
-jdbcDriverClass: org.postgresql.Driver
-jdbcDbUrl: jdbc:postgresql://localhost:5432/carlistings
-jdbcPoolSize: 4
-jdbcUserName: user
-jdbcUserPassword: password

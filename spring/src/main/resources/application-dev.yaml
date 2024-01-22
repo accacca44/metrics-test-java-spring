@@ -1,6 +1,0 @@
-spring:
-  datasource:
-    hikari:
-      enabled: false
-  autoconfigure:
-    exclude: org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
