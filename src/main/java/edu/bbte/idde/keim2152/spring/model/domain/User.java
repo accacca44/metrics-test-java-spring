@@ -21,6 +21,9 @@ import lombok.AllArgsConstructor;
 public class User extends BaseEntity {
     private String fullName;
     private String email;
+    private String username;
+    private String password;
+    private String role;
     
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER, cascade = {CascadeType.ALL})
     private List<CarListing> carListings;
@@ -28,5 +31,12 @@ public class User extends BaseEntity {
     public User(Long id) {
         super();
         this.id = id;
+    }
+
+    public User(String username, String email, String password, String role) {
+        this.username = username;
+        this.email = email;
+        this.password = password;
+        this.role = role;
     }
 }

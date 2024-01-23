@@ -1,0 +1,102 @@
+package edu.bbte.idde.keim2152.spring.controller;
+
+import edu.bbte.idde.keim2152.spring.auth.payload.JwtResponse;
+import edu.bbte.idde.keim2152.spring.auth.payload.LoginRequest;
+import edu.bbte.idde.keim2152.spring.auth.payload.RegisterRequest;
+import edu.bbte.idde.keim2152.spring.auth.payload.jwt.JwtManager;
+import edu.bbte.idde.keim2152.spring.model.domain.User;
+import edu.bbte.idde.keim2152.spring.model.dto.outgoing.ResponseMessageDto;
+import edu.bbte.idde.keim2152.spring.repository.impl.jpa.JpaUserDao;
+import edu.bbte.idde.keim2152.spring.service.UserDetailsImp;
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.Authenticator;
+import java.net.http.HttpResponse;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Slf4j
+@RequiredArgsConstructor
+@RestController
+@CrossOrigin
+@RequestMapping("api/auth")
+public class AuthController {
+
+    @Value("${app.jwtExpiration}")
+    private Integer jwtExpiration;
+
+    @Autowired
+    AuthenticationManager authenticationManager;
+    @Autowired
+    JpaUserDao userDao;
+
+    @Autowired
+    JwtManager jwtManager;
+
+    @Autowired
+    PasswordEncoder encoder;
+
+    @PostMapping("login")
+    public ResponseEntity<?> authenticate(@Valid @RequestBody LoginRequest loginRequest, HttpServletResponse response) {
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        String jwt = jwtManager.generateJwtToken(authentication);
+        log.info("JWT Generated: " + jwt);
+
+        UserDetailsImp userDetails = (UserDetailsImp) authentication.getPrincipal();
+        List<String> roles = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+
+        Cookie cookie = new Cookie("token", jwt);
+
+        response.addCookie(cookie);
+        return ResponseEntity.ok(new JwtResponse(jwt,
+                userDetails.getId(),
+                userDetails.getUsername(),
+                userDetails.getEmail(),
+                roles.get(0)));
+    }
+
+    @PostMapping("register")
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest registerRequest) {
+        if (userDao.existsByUsername(registerRequest.getUsername())) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(new ResponseMessageDto("Error: Username is already taken!"));
+        }
+
+        if (userDao.existsByEmail(registerRequest.getEmail())) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(new ResponseMessageDto("Error: Email is already in use!"));
+        }
+
+        // Create new user's account
+        User user = new User(registerRequest.getUsername(),
+                registerRequest.getEmail(),
+                encoder.encode(registerRequest.getPassword()),
+                registerRequest.getRole());
+
+        userDao.save(user);
+
+        return ResponseEntity.ok(new ResponseMessageDto("User registered successfully!"));
+    }
+}

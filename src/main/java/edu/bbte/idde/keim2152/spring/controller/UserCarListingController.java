@@ -1,5 +1,6 @@
 package edu.bbte.idde.keim2152.spring.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,6 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 public class UserCarListingController {
     private final UserService userService;
 
+    @PreAuthorize("hasAuthority('admin')")
     @GetMapping("/carlistings") 
     public Collection<CarListingReducedDto> findAllByUserId(@PathVariable Long userId) {
         log.info("GET /api/users/" + userId + "/carlistings");
