@@ -3,7 +3,7 @@ spring:
     driver-class-name: org.postgresql.Driver
     username: user
     password: password
-    url: jdbc:postgresql://localhost:5432/carlistings
+    url: jdbc:postgresql://postgres-db:5432/carlistings
     hikari:
       enabled: true
       maximum-pool-size: 5
