@@ -22,7 +22,7 @@ public class User extends BaseEntity {
     private String fullName;
     private String email;
     
-    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = {CascadeType.MERGE})
+    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER, cascade = {CascadeType.ALL})
     private List<CarListing> carListings;
     
     public User(Long id) {

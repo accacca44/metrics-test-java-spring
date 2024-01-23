@@ -24,6 +24,7 @@ public class CarListing extends BaseEntity {
     private Integer yearOfManufacture;
     private String phoneNumber;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE})
+    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private User user;
+    
 }

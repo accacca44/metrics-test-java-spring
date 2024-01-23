@@ -22,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @RequiredArgsConstructor
 @RequestMapping("/api/users/{userId}")
-@Profile({"jpa"})
 public class UserCarListingController {
     private final UserService userService;
 
