@@ -1,5 +1,6 @@
 package edu.bbte.idde.keim2152.spring.model.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -24,7 +25,19 @@ public class CarListing extends BaseEntity {
     private Integer yearOfManufacture;
     private String phoneNumber;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private User user;
-    
+
+    @Override
+    public String toString() {
+        return "CarListing{" +
+                "make='" + make + '\'' +
+                ", model='" + model + '\'' +
+                ", price=" + price +
+                ", mileage=" + mileage +
+                ", yearOfManufacture=" + yearOfManufacture +
+                ", phoneNumber='" + phoneNumber + '\'' +
+                ", id=" + user.getId();
+    }
 }

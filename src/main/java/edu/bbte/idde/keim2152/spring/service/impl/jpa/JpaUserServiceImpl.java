@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
+import edu.bbte.idde.keim2152.spring.repository.exception.EntityNotFoundException;
 import edu.bbte.idde.keim2152.spring.service.CarListingService;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
@@ -198,7 +199,12 @@ public class JpaUserServiceImpl implements UserService {
     @Override
     public UserDetailedDto createCarListing(Long userId, UserCarlistingIncomingDto userCarlistingIncomingDto) {
         try {
-            User user = jpaUserDao.findById(userId).get();
+            Optional<User> optionalUser = jpaUserDao.findById(userId);
+            if(optionalUser.isEmpty()) {
+                throw new EntityNotFoundException("User Not Found!");
+            }
+
+            var user = optionalUser.get();
 
             CarListing carListing = carListingMapper.userCarlistingToDomain(userCarlistingIncomingDto);
             carListing.setUser(user);
@@ -213,6 +219,8 @@ public class JpaUserServiceImpl implements UserService {
         } catch (DataAccessException e) {
             log.trace("Error creating carlisting", e);
             throw new ServiceException("Error creating carlisting", e);
+        } catch ( EntityNotFoundException e) {
+            throw new ServiceEntityNotFoundException("User not found!");
         }
     }
 
