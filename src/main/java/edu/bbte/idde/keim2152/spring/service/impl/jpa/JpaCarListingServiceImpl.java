@@ -3,7 +3,6 @@ package edu.bbte.idde.keim2152.spring.service.impl.jpa;
 import java.util.Collection;
 import java.util.Optional;
 
-import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
