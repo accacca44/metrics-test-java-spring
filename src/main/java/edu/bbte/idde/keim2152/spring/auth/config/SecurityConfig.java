@@ -56,17 +56,26 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
+        /* Userd for debuggind, please uncomment for spring security */
+//        http.csrf(AbstractHttpConfigurer::disable)
+//                .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
+//                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+//                .authorizeHttpRequests(auth ->
+//                        auth.requestMatchers("/api/auth/logout").authenticated()
+//                                .requestMatchers("/api/auth/**").permitAll()
+//                                .requestMatchers(HttpMethod.GET).authenticated()
+//                                .requestMatchers("/api/users").hasAuthority("admin")
+//                                .anyRequest().authenticated()
+//                );
         http.csrf(AbstractHttpConfigurer::disable)
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth ->
-                        auth.requestMatchers("/api/auth/logout").authenticated()
-                                .requestMatchers("/api/auth/**").permitAll()
-                                .requestMatchers(HttpMethod.GET).authenticated()
-                                .requestMatchers("/api/users").hasAuthority("admin")
-                                .anyRequest().authenticated()
-                );
+                        auth.requestMatchers("/api/**").permitAll()
+                                .anyRequest().permitAll()
 
+                );
         http.authenticationProvider(authenticationProvider());
 
         http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);

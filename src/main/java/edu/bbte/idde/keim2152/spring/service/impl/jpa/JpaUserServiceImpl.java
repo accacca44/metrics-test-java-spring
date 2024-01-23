@@ -3,7 +3,13 @@ package edu.bbte.idde.keim2152.spring.service.impl.jpa;
 import java.util.Collection;
 import java.util.Optional;
 
+import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
+import edu.bbte.idde.keim2152.spring.service.CarListingService;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import edu.bbte.idde.keim2152.spring.mapper.CarListingMapper;
@@ -30,6 +36,8 @@ public class JpaUserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final JpaCarListingDao jpaCarListingDao;
     private final CarListingMapper carListingMapper;
+    private final CarListingService carListingService;
+
 
 
     @Override
@@ -131,6 +139,51 @@ public class JpaUserServiceImpl implements UserService {
         }
     }
 
+    public Collection<UserReducedDto> findAllPaginated(Integer pageNumber, Integer nrOfEntities, String attribute, Boolean isAsc) {
+        try {
+            Pageable pageable = buildRequest(pageNumber, nrOfEntities, attribute, isAsc);
+            Page<User> users = jpaUserDao.findAll(pageable);
+
+            return userMapper.domainsToReducedOutgoings(users.getContent());
+        } catch (DataAccessException e) {
+            log.trace("Error finding users");
+            throw new ServiceException("Error finding users", e);
+        }
+    }
+
+    @Override
+    public Collection<CarListingReducedDto> findCarsPaginatedByUser(Long userId, Integer page, Integer number, String attribute, Boolean isAsc) {
+        try {
+            Optional<User> userOptional;
+            try {
+                userOptional = jpaUserDao.findById(userId);
+            } catch (DataAccessException e) {
+                log.trace("Error finding user", e);
+                throw new ServiceException("Error finding user", e);
+            }
+
+            if (userOptional.isEmpty()) {
+                log.trace("Error finding user");
+                throw new ServiceEntityNotFoundException("Error finding user");
+            }
+
+            return carListingService.findAllPaginatedByUserId(userId, page, number, attribute, isAsc);
+
+
+        } catch (DataAccessException e) {
+            log.trace("Error finding listings");
+            throw new ServiceException("Error finding listings", e);
+        }
+    }
+
+    private Pageable buildRequest(Integer pageNumber, Integer nrOfEntities, String attribute, Boolean isAsc) {
+        if (!isAsc) {
+            return PageRequest.of(pageNumber, nrOfEntities, Sort.by(attribute));
+        } else {
+            return PageRequest.of(pageNumber, nrOfEntities, Sort.by(attribute).descending());
+        }
+    }
+
     @Override
     public Collection<UserReducedDto> findByEmail(String email) {
         try {
@@ -146,12 +199,14 @@ public class JpaUserServiceImpl implements UserService {
     public UserDetailedDto createCarListing(Long userId, UserCarlistingIncomingDto userCarlistingIncomingDto) {
         try {
             User user = jpaUserDao.findById(userId).get();
+
             CarListing carListing = carListingMapper.userCarlistingToDomain(userCarlistingIncomingDto);
             carListing.setUser(user);
-            var updatedCarListing = jpaCarListingDao.save(carListing);
+            log.info("Saving carlisting");
 
+            // var updatedCarListing = jpaCarListingDao.save(carListing);
             var carListings = user.getCarListings();
-            carListings.add(updatedCarListing);
+            carListings.add(carListing);
             user.setCarListings(carListings);
             user = jpaUserDao.save(user);
             return userMapper.domainToDetailedOutgoing(user);
@@ -194,4 +249,5 @@ public class JpaUserServiceImpl implements UserService {
         }
 
     }
+
 }

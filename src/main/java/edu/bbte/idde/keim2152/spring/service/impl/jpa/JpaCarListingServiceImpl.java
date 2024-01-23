@@ -1,9 +1,14 @@
 package edu.bbte.idde.keim2152.spring.service.impl.jpa;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import edu.bbte.idde.keim2152.spring.mapper.CarListingMapper;
@@ -133,6 +138,26 @@ public class JpaCarListingServiceImpl implements CarListingService {
         } catch (DataAccessException e) {
             log.trace("Error finding carlisting", e);
             throw new ServiceException("Error finding carlisting", e);
+        }
+    }
+
+    @Override
+    public Collection<CarListingReducedDto> findAllPaginatedByUserId(Long userId, Integer page, Integer number, String attribute, Boolean isAsc) {
+        try {
+            Pageable pageable = requestPageable(page,number,attribute,isAsc);
+            Page<CarListing> cars = jpaCarListingDao.findByUserId(userId, pageable);
+            return carListingMapper.domainsToReducedOutgoings(cars.getContent());
+        } catch (DataAccessException e) {
+            log.trace("Error finding carlisting", e);
+            throw new ServiceException("Error finding carlisting", e);
+        }
+    }
+
+    private Pageable requestPageable(Integer page, Integer number, String attribute, Boolean isAsc) {
+        if (!isAsc) {
+            return PageRequest.of(page, number, Sort.by(attribute));
+        } else {
+            return PageRequest.of(page, number, Sort.by(attribute).descending());
         }
     }
 }

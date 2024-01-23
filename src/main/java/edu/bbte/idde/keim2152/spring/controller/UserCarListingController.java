@@ -1,13 +1,10 @@
 package edu.bbte.idde.keim2152.spring.controller;
 
+import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserReducedDto;
+import jakarta.validation.constraints.Positive;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.Collection;
 
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserCarlistingIncomingDto;
@@ -21,30 +18,38 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @Slf4j
 @RequiredArgsConstructor
-@RequestMapping("/api/users/{userId}")
+@RequestMapping("/api/users/{userId}/carlistings")
 public class UserCarListingController {
     private final UserService userService;
 
-    @PreAuthorize("hasAuthority('admin')")
-    @GetMapping("/carlistings") 
-    public Collection<CarListingReducedDto> findAllByUserId(@PathVariable Long userId) {
-        log.info("GET /api/users/" + userId + "/carlistings");
-        var user = userService.findById(userId);
-        var carListings = user.getCarListings();
-        log.info("Response: " + carListings);
-        return carListings;
+//    @GetMapping("/")
+//    public Collection<CarListingReducedDto> findAllByUserId(@PathVariable Long userId) {
+//        log.info("GET /api/users/" + userId + "/carlistings");
+//        var user = userService.findById(userId);
+//        var carListings = user.getCarListings();
+//        log.info("Response: " + carListings);
+//        return carListings;
+//    }
+
+    @GetMapping
+    public Collection<CarListingReducedDto> findAllPaginated(
+            @PathVariable Long userId,
+            @RequestParam(name = "page", defaultValue = "0") @Positive Integer page,
+            @RequestParam(name = "number", defaultValue = "5") @Positive Integer number,
+            @RequestParam(name = "attribute", defaultValue = "id") String attribute,
+            @RequestParam(name = "asc", defaultValue = "false") Boolean isAsc) {
+         return userService.findCarsPaginatedByUser(userId,page,number,attribute,isAsc);
     }
 
-    @PostMapping("/carlistings")
+    @PostMapping()
     public UserDetailedDto createCarListingByUserId(@PathVariable Long userId, 
         @RequestBody @Valid UserCarlistingIncomingDto userCarlistingIncomingDto) {
         log.info("POST /api/users/" + userId + "/carlistings");
         var user = userService.createCarListing(userId, userCarlistingIncomingDto);
-        log.info("Response: " + user);
         return user;
     }
 
-    @DeleteMapping("/carlistings/{carListingId}")
+    @DeleteMapping("/{carListingId}")
     public UserDetailedDto deleteCarListingByUserId(@PathVariable Long userId, @PathVariable Long carListingId) {
         log.info("DELETE /api/users/" + userId + "/carlistings/" + carListingId);
         var user = userService.deleteCarListing(userId, carListingId);

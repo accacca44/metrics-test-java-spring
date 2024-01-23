@@ -1,5 +1,7 @@
 package edu.bbte.idde.keim2152.spring.controller;
 
+import jakarta.validation.constraints.Positive;
+import org.springframework.data.repository.query.Param;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.Collection;
+import java.util.List;
 
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.ResponseMessageDto;
@@ -28,7 +31,18 @@ import lombok.extern.slf4j.Slf4j;
 public class UserController {
     private final UserService userService;
 
-    @PreAuthorize("hasAuthority('user') or hasAuthority('admin')")
+    @GetMapping
+    public Collection<UserReducedDto> findAllPaginated(
+            @RequestParam(name = "page", defaultValue = "0") @Positive Integer page,
+            @RequestParam(name = "number", defaultValue = "5") @Positive Integer number,
+            @RequestParam(name = "attribute", defaultValue = "id") String attribute,
+            @RequestParam(name = "asc", defaultValue = "false") Boolean isAsc) {
+        Collection<UserReducedDto> users = userService.findAllPaginated(page, number, attribute, isAsc);
+
+        log.info(users.toString());
+        return users;
+    }
+
     @GetMapping("/{id}")
     public UserDetailedDto findById(@PathVariable Long id) {
         log.info("GET /api/users/" + id);
@@ -38,18 +52,19 @@ public class UserController {
         return userDetailedDto;
     }
 
-    @GetMapping
-    public Collection<UserReducedDto> findAll(@RequestParam(required = false) String email) {
-        if (null != email) {
-            return findAllByEmail(email);
-        }
-        
-        log.info("GET /api/users");
-        Collection<UserReducedDto> userReducedDtos = userService.findAll();
-
-        log.info("Respoonse: " + userReducedDtos);
-        return userReducedDtos;
-    }
+    /* Commented out bc of pagination */
+//    @GetMapping
+//    public Collection<UserReducedDto> findAll(@RequestParam(required = false) String email) {
+//        if (null != email) {
+//            return findAllByEmail(email);
+//        }
+//
+//        log.info("GET /api/users");
+//        Collection<UserReducedDto> userReducedDtos = userService.findAll();
+//
+//        log.info("Respoonse: " + userReducedDtos);
+//        return userReducedDtos;
+//    }
 
     private Collection<UserReducedDto> findAllByEmail(String email) {
         log.info("GET /api/users?email=" + email);

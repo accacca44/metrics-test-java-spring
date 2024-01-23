@@ -4,6 +4,7 @@ import java.util.Collection;
 
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserCarlistingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserIncomingDto;
+import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserDetailedDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserReducedDto;
 
@@ -24,4 +25,8 @@ public interface UserService {
     UserDetailedDto createCarListing(Long userId, UserCarlistingIncomingDto userCarlistingIncomingDto);
 
     UserDetailedDto deleteCarListing(Long userId, Long carListingId);
+
+    Collection<UserReducedDto> findAllPaginated(Integer page, Integer number, String attribute, Boolean isAsc);
+
+    Collection<CarListingReducedDto> findCarsPaginatedByUser(Long userId, Integer page, Integer number, String attribute, Boolean isAsc);
 }
