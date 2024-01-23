@@ -10,10 +10,12 @@ import edu.bbte.idde.keim2152.spring.repository.impl.jpa.JpaUserDao;
 import edu.bbte.idde.keim2152.spring.service.UserDetailsImp;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +26,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.WebUtils;
 
 import java.net.Authenticator;
 import java.net.http.HttpResponse;
@@ -66,6 +69,9 @@ public class AuthController {
                 .toList();
 
         Cookie cookie = new Cookie("token", jwt);
+        cookie.setPath("/");
+        cookie.setMaxAge(jwtExpiration / 1000);
+        cookie.setHttpOnly(true);
 
         response.addCookie(cookie);
         return ResponseEntity.ok(new JwtResponse(jwt,
@@ -99,4 +105,20 @@ public class AuthController {
 
         return ResponseEntity.ok(new ResponseMessageDto("User registered successfully!"));
     }
+
+    @PostMapping("logout")
+    public ResponseEntity<?> logout(HttpServletRequest request, HttpServletResponse response) {
+        response.addCookie(getInvalidatedCookie());
+        return ResponseEntity.ok(new ResponseMessageDto("User logged out successfully!"));
+    }
+
+    private Cookie getInvalidatedCookie() {
+        Cookie cookie;
+        cookie = new Cookie("token", "0");
+        cookie.setHttpOnly(true);
+        cookie.setPath("/");
+        cookie.setMaxAge(0);
+        return cookie;
+    }
+
 }
