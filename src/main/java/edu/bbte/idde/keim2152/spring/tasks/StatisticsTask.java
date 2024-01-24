@@ -5,11 +5,13 @@ import edu.bbte.idde.keim2152.spring.model.domain.CarListing;
 import edu.bbte.idde.keim2152.spring.model.domain.User;
 import edu.bbte.idde.keim2152.spring.repository.impl.jpa.JpaUserDao;
 import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.dao.DataAccessException;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -19,13 +21,21 @@ import java.util.OptionalDouble;
 
 @Configuration
 @EnableScheduling
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Slf4j
 public class StatisticsTask {
-    JpaUserDao userDao;
+    private final JpaUserDao userDao;
+
+    @Value("${statistics}")
+    Boolean doStatistics;
 
     @Scheduled(fixedDelay = 2000)
     public void createStatistics() {
+
+        if(!doStatistics) {
+            return;
+        }
+
         ObjectMapper objectMapper = new ObjectMapper();
         try {
             List<User> users = userDao.findAll();

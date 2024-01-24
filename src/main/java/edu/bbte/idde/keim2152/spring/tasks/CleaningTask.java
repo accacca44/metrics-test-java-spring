@@ -5,6 +5,7 @@ import edu.bbte.idde.keim2152.spring.model.domain.User;
 import edu.bbte.idde.keim2152.spring.repository.impl.jpa.JpaUserDao;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -18,25 +19,32 @@ import java.util.List;
 
 @Configuration
 @EnableScheduling
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Slf4j
 public class CleaningTask {
-    JpaUserDao userDao;
+    private final JpaUserDao userDao;
+
+    @Value("${clean}")
+    Boolean doClean;
 
     @Scheduled(fixedDelay = 8000)
     public void clean() {
-//        try {
-//            List<User> users = userDao.findAll();
-//
-//            // For each user delete the ones, that has no car listing
-//            users.forEach(user -> {
-//                if (user.getCarListings().isEmpty()) {
-//                    userDao.delete(user);
-//                }
-//            });
-//            log.info("Users cleaned!");
-//        } catch (DataAccessException e) {
-//            log.error("Error deleting user" + e.getMessage());
-//        }
+        if(!doClean) {
+              return;
+        }
+
+        try {
+           List<User> users = userDao.findAll();
+
+           // For each user delete the ones, that has no car listing
+           users.forEach(user -> {
+               if (user.getCarListings().isEmpty()) {
+                   userDao.delete(user);
+               }
+           });
+           log.info("Users cleaned!");
+       } catch (DataAccessException e) {
+           log.error("Error deleting user" + e.getMessage());
+       }
     }
 }
