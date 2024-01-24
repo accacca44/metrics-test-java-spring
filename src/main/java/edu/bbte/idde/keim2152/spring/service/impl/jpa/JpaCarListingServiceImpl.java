@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
@@ -150,8 +151,27 @@ public class JpaCarListingServiceImpl implements CarListingService {
             Page<CarListing> cars = jpaCarListingDao.findByUserId(userId, pageable);
             return carListingMapper.domainsToReducedOutgoings(cars.getContent());
         } catch (DataAccessException e) {
-            log.trace("Error finding carlisting", e);
-            throw new ServiceException("Error finding carlisting", e);
+            log.trace("Error finding car listing", e);
+            throw new ServiceException("Error finding car listing", e);
+        }
+    }
+
+    @Override
+    public Collection<CarListingReducedDto> findAllPaginated(Integer page,
+                                                             Integer number,
+                                                             String attribute,
+                                                             Boolean isAsc) {
+        try {
+            Pageable pageable = requestPageable(page, number, attribute, isAsc);
+            Page<CarListing> cars = jpaCarListingDao.findAll(pageable);
+            log.info(cars.getContent().toString());
+            return carListingMapper.domainsToReducedOutgoings(cars.getContent());
+        } catch (DataAccessException e) {
+            log.error("Error finding car listings");
+            throw new ServiceException("Error finding car listings", e);
+        } catch (PropertyReferenceException e) {
+            log.error("Attribute " + attribute + " is not part of car listing entity");
+            throw new ServiceException("Attribute " + attribute + " is not part of car listing entity", e);
         }
     }
 

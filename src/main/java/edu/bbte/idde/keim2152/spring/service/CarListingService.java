@@ -25,4 +25,9 @@ public interface CarListingService {
                                                               Integer number,
                                                               String attribute,
                                                               Boolean isAsc);
+
+    Collection<CarListingReducedDto> findAllPaginated(Integer page,
+                                                      Integer number,
+                                                      String attribute,
+                                                      Boolean isAsc);
 }

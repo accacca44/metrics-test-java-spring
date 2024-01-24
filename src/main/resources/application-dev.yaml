@@ -11,5 +11,5 @@ spring:
     driver-class-name: org.h2.Driver
 logging:
   level:
-    root: warn
+    root: info
     edu.bbte: debug

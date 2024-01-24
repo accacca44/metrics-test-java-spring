@@ -28,10 +28,17 @@ public class PermissionInterceptor implements HandlerInterceptor {
             String pathParamId = uri.split("/")[3];
             if ("".equals(pathParamId) || pathParamId == null) {
                 log.error("No userId path param was given!");
+                response.setStatus(HttpStatus.BAD_REQUEST.value());
                 return false;
             }
 
-            boolean sameUser = user.getId() == Long.parseLong(pathParamId);
+            boolean sameUser;
+            try {
+                sameUser = user.getId() == Long.parseLong(pathParamId);
+            } catch (NumberFormatException e) {
+                response.setStatus(HttpStatus.BAD_REQUEST.value());
+                return false;
+            }
             if (sameUser) {
                 response.setStatus(HttpStatus.OK.value());
                 return true;

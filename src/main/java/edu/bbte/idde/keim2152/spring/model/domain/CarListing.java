@@ -38,7 +38,7 @@ public class CarListing extends BaseEntity {
                 + ", mileage=" + mileage
                 + ", yearOfManufacture="
                 + yearOfManufacture + ", phoneNumber='" + phoneNumber + '\''
-                + ", id="
+                + ", userId="
                 + user.getId();
     }
 }
