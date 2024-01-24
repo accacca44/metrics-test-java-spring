@@ -1,6 +1,5 @@
 package edu.bbte.idde.keim2152.spring.interceptor;
 
-import edu.bbte.idde.keim2152.spring.model.domain.User;
 import edu.bbte.idde.keim2152.spring.service.UserDetailsImp;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -9,13 +8,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 @Slf4j
 public class PermissionInterceptor implements HandlerInterceptor {
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
+            throws Exception {
 
         // Reading data is permitted, but only the user can only manipulate their own car listings
         if (!"GET".equals(request.getMethod())) {
@@ -27,7 +26,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
             String uri = request.getRequestURI();
             log.debug(uri);
             String pathParamId = uri.split("/")[3];
-            if("".equals(pathParamId) || pathParamId == null) {
+            if ("".equals(pathParamId) || pathParamId == null) {
                 log.error("No userId path param was given!");
                 return false;
             }

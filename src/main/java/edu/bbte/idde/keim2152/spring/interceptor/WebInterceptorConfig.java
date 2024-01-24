@@ -6,10 +6,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 public class WebInterceptorConfig implements WebMvcConfigurer {
-        @Override
-        public void addInterceptors(InterceptorRegistry registry) {
-            registry.addInterceptor(new LoggerInterceptor());
-            registry.addInterceptor(new PermissionInterceptor())
-                    .addPathPatterns("/api/users/**/carlistings");
-        }
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(new LoggerInterceptor());
+        registry.addInterceptor(new PermissionInterceptor())
+                .addPathPatterns("/api/users/**/carlistings");
+    }
 }

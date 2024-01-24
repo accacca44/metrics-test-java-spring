@@ -1,7 +1,5 @@
 package edu.bbte.idde.keim2152.spring.auth.payload;
 
-import io.jsonwebtoken.Jwt;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data

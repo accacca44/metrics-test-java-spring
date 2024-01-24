@@ -8,14 +8,12 @@ import edu.bbte.idde.keim2152.spring.model.domain.User;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.ResponseMessageDto;
 import edu.bbte.idde.keim2152.spring.repository.impl.jpa.JpaUserDao;
 import edu.bbte.idde.keim2152.spring.service.UserDetailsImp;
-import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -26,12 +24,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.util.WebUtils;
 
-import java.net.Authenticator;
-import java.net.http.HttpResponse;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -64,14 +58,16 @@ public class AuthController {
         log.info("JWT Generated: " + jwt);
 
         UserDetailsImp userDetails = (UserDetailsImp) authentication.getPrincipal();
-        List<String> roles = userDetails.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .toList();
 
         Cookie cookie = new Cookie("token", jwt);
         cookie.setPath("/");
         cookie.setMaxAge(jwtExpiration / 1000);
         cookie.setHttpOnly(true);
+
+        // Find role of the user
+        List<String> roles = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
 
         response.addCookie(cookie);
         return ResponseEntity.ok(new JwtResponse(jwt,
@@ -102,6 +98,7 @@ public class AuthController {
                 registerRequest.getRole());
 
         userDao.save(user);
+        log.info("User registered successfully!");
 
         return ResponseEntity.ok(new ResponseMessageDto("User registered successfully!"));
     }

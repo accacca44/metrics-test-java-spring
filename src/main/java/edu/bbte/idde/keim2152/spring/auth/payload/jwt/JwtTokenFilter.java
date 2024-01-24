@@ -7,13 +7,12 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
-import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.WebUtils;
 
@@ -29,12 +28,14 @@ public class JwtTokenFilter extends OncePerRequestFilter {
     UserDetailsServiceImpl userDetailsService;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
+
         try {
             String jwt = getJwtFromCookie(request);
             log.debug("Checking jwt validation");
             log.debug("JWT " + jwt);
-            if(jwt != null && jwtManager.validateToken(jwt)) {
+            if (jwt != null && jwtManager.validateToken(jwt)) {
                 log.info("Valid Token, should have access!");
                 String username = jwtManager.getUsernameFromToken(jwt);
 
@@ -48,27 +49,30 @@ public class JwtTokenFilter extends OncePerRequestFilter {
 
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
-        } catch (Exception e) {
-            log.error(e.getMessage());
+        } catch (UsernameNotFoundException e) {
+            log.error("User not found");
         }
-
         filterChain.doFilter(request, response);
     }
 
-    private String getJwt(HttpServletRequest request) {
-        String headerAuth = request.getHeader("Authorization");
 
-        if (StringUtils.hasText(headerAuth) && headerAuth.startsWith("Bearer ")) {
-            log.info(headerAuth.substring(7));
-            return headerAuth.substring(7);
-        }
-
-        return null;
-    }
+    /* Method for getting the JWT Token from the Authorization header */
+    //     private String getJwt(HttpServletRequest request) {
+    //         String headerAuth = request.getHeader("Authorization");
+    //
+    //         if (StringUtils.hasText(headerAuth) && headerAuth.startsWith("Bearer ")) {
+    //             log.info(headerAuth.substring(7));
+    //             return headerAuth.substring(7);
+    //         }
+    //
+    //         return null;
+    //     }
 
     private String getJwtFromCookie(HttpServletRequest request) {
         Cookie cookie = WebUtils.getCookie(request, "token");
-        if (cookie == null) return null;
+        if (cookie == null) {
+            return null;
+        }
         log.debug("Cookie Found");
         return cookie.getValue();
     }

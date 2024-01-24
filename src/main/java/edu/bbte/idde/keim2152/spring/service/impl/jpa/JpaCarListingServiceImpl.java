@@ -1,16 +1,5 @@
 package edu.bbte.idde.keim2152.spring.service.impl.jpa;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
-
-import org.springframework.dao.DataAccessException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-
 import edu.bbte.idde.keim2152.spring.mapper.CarListingMapper;
 import edu.bbte.idde.keim2152.spring.model.domain.CarListing;
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
@@ -22,6 +11,15 @@ import edu.bbte.idde.keim2152.spring.service.exception.ServiceEntityNotFoundExce
 import edu.bbte.idde.keim2152.spring.service.exception.ServiceException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
+import java.util.Collection;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -142,9 +140,13 @@ public class JpaCarListingServiceImpl implements CarListingService {
     }
 
     @Override
-    public Collection<CarListingReducedDto> findAllPaginatedByUserId(Long userId, Integer page, Integer number, String attribute, Boolean isAsc) {
+    public Collection<CarListingReducedDto> findAllPaginatedByUserId(Long userId,
+                                                                     Integer page,
+                                                                     Integer number,
+                                                                     String attribute,
+                                                                     Boolean isAsc) {
         try {
-            Pageable pageable = requestPageable(page,number,attribute,isAsc);
+            Pageable pageable = requestPageable(page, number, attribute, isAsc);
             Page<CarListing> cars = jpaCarListingDao.findByUserId(userId, pageable);
             return carListingMapper.domainsToReducedOutgoings(cars.getContent());
         } catch (DataAccessException e) {
@@ -154,10 +156,9 @@ public class JpaCarListingServiceImpl implements CarListingService {
     }
 
     private Pageable requestPageable(Integer page, Integer number, String attribute, Boolean isAsc) {
-        if (!isAsc) {
-            return PageRequest.of(page, number, Sort.by(attribute));
-        } else {
+        if (isAsc) {
             return PageRequest.of(page, number, Sort.by(attribute).descending());
         }
+        return PageRequest.of(page, number, Sort.by(attribute));
     }
 }

@@ -11,7 +11,7 @@ public class Statistics {
     private Double avg;
     private Date createdAt;
 
-    public Statistics(String fullName,Double sum,Double avg) {
+    public Statistics(String fullName, Double sum, Double avg) {
         this.avg = avg;
         this.sum = sum;
         this.fullName = fullName;

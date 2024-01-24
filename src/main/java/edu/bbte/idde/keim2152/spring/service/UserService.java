@@ -28,5 +28,9 @@ public interface UserService {
 
     Collection<UserReducedDto> findAllPaginated(Integer page, Integer number, String attribute, Boolean isAsc);
 
-    Collection<CarListingReducedDto> findCarsPaginatedByUser(Long userId, Integer page, Integer number, String attribute, Boolean isAsc);
+    Collection<CarListingReducedDto> findCarsPaginatedByUser(Long userId,
+                                                             Integer page,
+                                                             Integer number,
+                                                             String attribute,
+                                                             Boolean isAsc);
 }

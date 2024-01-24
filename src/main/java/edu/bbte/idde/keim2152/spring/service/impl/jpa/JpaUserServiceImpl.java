@@ -139,7 +139,11 @@ public class JpaUserServiceImpl implements UserService {
         }
     }
 
-    public Collection<UserReducedDto> findAllPaginated(Integer pageNumber, Integer nrOfEntities, String attribute, Boolean isAsc) {
+    @Override
+    public Collection<UserReducedDto> findAllPaginated(Integer pageNumber,
+                                                       Integer nrOfEntities,
+                                                       String attribute,
+                                                       Boolean isAsc) {
         try {
             Pageable pageable = buildRequest(pageNumber, nrOfEntities, attribute, isAsc);
             Page<User> users = jpaUserDao.findAll(pageable);
@@ -152,7 +156,11 @@ public class JpaUserServiceImpl implements UserService {
     }
 
     @Override
-    public Collection<CarListingReducedDto> findCarsPaginatedByUser(Long userId, Integer page, Integer number, String attribute, Boolean isAsc) {
+    public Collection<CarListingReducedDto> findCarsPaginatedByUser(Long userId,
+                                                                    Integer page,
+                                                                    Integer number,
+                                                                    String attribute,
+                                                                    Boolean isAsc) {
         try {
             Optional<User> userOptional;
             try {
@@ -177,11 +185,11 @@ public class JpaUserServiceImpl implements UserService {
     }
 
     private Pageable buildRequest(Integer pageNumber, Integer nrOfEntities, String attribute, Boolean isAsc) {
-        if (!isAsc) {
-            return PageRequest.of(pageNumber, nrOfEntities, Sort.by(attribute));
-        } else {
+        if (isAsc) {
             return PageRequest.of(pageNumber, nrOfEntities, Sort.by(attribute).descending());
         }
+        return PageRequest.of(pageNumber, nrOfEntities, Sort.by(attribute));
+
     }
 
     @Override
@@ -199,7 +207,7 @@ public class JpaUserServiceImpl implements UserService {
     public UserDetailedDto createCarListing(Long userId, UserCarlistingIncomingDto userCarlistingIncomingDto) {
         try {
             Optional<User> optionalUser = jpaUserDao.findById(userId);
-            if(optionalUser.isEmpty()) {
+            if (optionalUser.isEmpty()) {
                 throw new EntityNotFoundException("User Not Found!");
             }
 
@@ -217,7 +225,7 @@ public class JpaUserServiceImpl implements UserService {
             return userMapper.domainToDetailedOutgoing(user);
         } catch (DataAccessException e) {
             throw new ServiceException("Error creating carlisting", e);
-        } catch ( EntityNotFoundException e) {
+        } catch (EntityNotFoundException e) {
             throw new ServiceEntityNotFoundException("User not found!");
         }
     }

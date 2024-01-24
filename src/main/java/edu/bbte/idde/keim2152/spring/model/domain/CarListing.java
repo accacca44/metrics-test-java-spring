@@ -31,13 +31,14 @@ public class CarListing extends BaseEntity {
 
     @Override
     public String toString() {
-        return "CarListing{" +
-                "make='" + make + '\'' +
-                ", model='" + model + '\'' +
-                ", price=" + price +
-                ", mileage=" + mileage +
-                ", yearOfManufacture=" + yearOfManufacture +
-                ", phoneNumber='" + phoneNumber + '\'' +
-                ", id=" + user.getId();
+        return "CarListing{"
+                + "make='" + make + '\''
+                + ", model='" + model + '\''
+                + ", price=" + price
+                + ", mileage=" + mileage
+                + ", yearOfManufacture="
+                + yearOfManufacture + ", phoneNumber='" + phoneNumber + '\''
+                + ", id="
+                + user.getId();
     }
 }

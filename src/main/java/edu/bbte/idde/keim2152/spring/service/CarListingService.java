@@ -1,11 +1,10 @@
 package edu.bbte.idde.keim2152.spring.service;
 
-import java.util.Collection;
-
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingDetailedDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
-import org.springframework.data.domain.Page;
+
+import java.util.Collection;
 
 public interface CarListingService {
 
@@ -21,5 +20,9 @@ public interface CarListingService {
 
     Collection<CarListingReducedDto> findByMake(String make);
 
-    Collection<CarListingReducedDto> findAllPaginatedByUserId(Long userId, Integer page, Integer number, String attribute, Boolean isAsc);
+    Collection<CarListingReducedDto> findAllPaginatedByUserId(Long userId,
+                                                              Integer page,
+                                                              Integer number,
+                                                              String attribute,
+                                                              Boolean isAsc);
 }

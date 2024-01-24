@@ -1,28 +1,17 @@
 package edu.bbte.idde.keim2152.spring.controller;
 
-import jakarta.validation.constraints.Positive;
-import org.springframework.data.repository.query.Param;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import java.util.Collection;
-import java.util.List;
-
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.ResponseMessageDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserDetailedDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserReducedDto;
 import edu.bbte.idde.keim2152.spring.service.UserService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Collection;
 
 @RestController
 @Slf4j
@@ -53,26 +42,18 @@ public class UserController {
     }
 
     /* Commented out bc of pagination */
-//    @GetMapping
-//    public Collection<UserReducedDto> findAll(@RequestParam(required = false) String email) {
-//        if (null != email) {
-//            return findAllByEmail(email);
-//        }
-//
-//        log.info("GET /api/users");
-//        Collection<UserReducedDto> userReducedDtos = userService.findAll();
-//
-//        log.info("Respoonse: " + userReducedDtos);
-//        return userReducedDtos;
-//    }
-
-    private Collection<UserReducedDto> findAllByEmail(String email) {
-        log.info("GET /api/users?email=" + email);
-        Collection<UserReducedDto> userReducedDtos = userService.findByEmail(email);
-
-        log.info("Respoonse: " + userReducedDtos);
-        return userReducedDtos;
-    }
+    //    @GetMapping
+    //    public Collection<UserReducedDto> findAll(@RequestParam(required = false) String email) {
+    //        if (null != email) {
+    //            return findAllByEmail(email);
+    //        }
+    //
+    //        log.info("GET /api/users");
+    //        Collection<UserReducedDto> userReducedDtos = userService.findAll();
+    //
+    //        log.info("Respoonse: " + userReducedDtos);
+    //        return userReducedDtos;
+    //    }
 
     @PostMapping
     public UserDetailedDto create(@RequestBody @Valid UserIncomingDto userIncomingDto) {
