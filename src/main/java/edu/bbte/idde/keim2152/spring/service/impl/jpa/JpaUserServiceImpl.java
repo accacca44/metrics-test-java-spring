@@ -6,6 +6,7 @@ import java.util.Optional;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
 import edu.bbte.idde.keim2152.spring.repository.exception.EntityNotFoundException;
 import edu.bbte.idde.keim2152.spring.service.CarListingService;
+import jakarta.transaction.Transactional;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -231,6 +232,7 @@ public class JpaUserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserDetailedDto deleteCarListing(Long userId, Long carListingId) {
         Optional<User> userOptional;
         Optional<CarListing> carListingOptional;
@@ -239,13 +241,13 @@ public class JpaUserServiceImpl implements UserService {
             userOptional = jpaUserDao.findById(userId);
             
             if (userOptional.isEmpty()) {
-                log.error("Error deleting carlisting");
-                throw new ServiceEntityNotFoundException("Error deleting carlisting");
+                log.error("Error deleting car listing");
+                throw new ServiceEntityNotFoundException("Error deleting car listing");
             }
             carListingOptional = jpaCarListingDao.findById(carListingId);
             if (carListingOptional.isEmpty()) {
-                log.error("Error deleting carlisting");
-                throw new ServiceEntityNotFoundException("Error deleting carlisting");
+                log.error("Error deleting car listing");
+                throw new ServiceEntityNotFoundException("Error deleting car listing");
             }
 
             var user = userOptional.get();
@@ -253,13 +255,15 @@ public class JpaUserServiceImpl implements UserService {
             var carListings = user.getCarListings();
             carListings.remove(carListing);
             user.setCarListings(carListings);
-            user = jpaUserDao.save(user);
+            log.info("User after car listing deletion "+ user.toString());
             jpaCarListingDao.delete(carListing);
+
+            user = jpaUserDao.findById(userId).get();
             return userMapper.domainToDetailedOutgoing(user);
 
         } catch (DataAccessException e) {
-            log.error("Error deleting carlisting", e);
-            throw new ServiceException("Error deleting carlisting", e);
+            log.error("Error deleting car listing", e);
+            throw new ServiceException("Error deleting car listing", e);
         }
 
     }

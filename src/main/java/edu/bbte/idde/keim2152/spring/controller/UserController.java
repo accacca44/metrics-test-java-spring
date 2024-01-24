@@ -26,10 +26,7 @@ public class UserController {
             @RequestParam(name = "number", defaultValue = "5") @Positive Integer number,
             @RequestParam(name = "attribute", defaultValue = "id") String attribute,
             @RequestParam(name = "asc", defaultValue = "false") Boolean isAsc) {
-        Collection<UserReducedDto> users = userService.findAllPaginated(page, number, attribute, isAsc);
-
-        log.info(users.toString());
-        return users;
+        return userService.findAllPaginated(page, number, attribute, isAsc);
     }
 
     @GetMapping("/{id}")

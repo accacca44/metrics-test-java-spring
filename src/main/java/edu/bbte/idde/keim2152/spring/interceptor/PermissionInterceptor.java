@@ -17,6 +17,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
             throws Exception {
 
         // Reading data is permitted, but only the user can only manipulate their own car listings
+        log.info(request.getMethod());
         if (!"GET".equals(request.getMethod())) {
             SecurityContext context = SecurityContextHolder.getContext();
             Authentication auth = context.getAuthentication();

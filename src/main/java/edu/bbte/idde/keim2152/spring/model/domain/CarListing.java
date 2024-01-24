@@ -32,6 +32,7 @@ public class CarListing extends BaseEntity {
     @Override
     public String toString() {
         return "CarListing{"
+                + "id=" + id + '\''
                 + "make='" + make + '\''
                 + ", model='" + model + '\''
                 + ", price=" + price

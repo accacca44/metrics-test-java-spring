@@ -10,6 +10,6 @@ public class WebInterceptorConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new LoggerInterceptor());
         registry.addInterceptor(new PermissionInterceptor())
-                .addPathPatterns("/api/users/**/carlistings");
+                .addPathPatterns("/api/users/**/carlistings/**");
     }
 }
