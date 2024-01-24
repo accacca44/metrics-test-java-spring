@@ -1,0 +1,46 @@
+package edu.bbte.idde.keim2152.spring.interceptor;
+
+import edu.bbte.idde.keim2152.spring.model.domain.User;
+import edu.bbte.idde.keim2152.spring.service.UserDetailsImp;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+@Slf4j
+public class PermissionInterceptor implements HandlerInterceptor {
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+
+        // Reading data is permitted, but only the user can only manipulate their own car listings
+        if (!"GET".equals(request.getMethod())) {
+            SecurityContext context = SecurityContextHolder.getContext();
+            Authentication auth = context.getAuthentication();
+            UserDetailsImp user = (UserDetailsImp) auth.getPrincipal();
+            log.debug("Logged user details " + user.getId() + " " + user.getUsername());
+
+            String uri = request.getRequestURI();
+            log.debug(uri);
+            String pathParamId = uri.split("/")[3];
+            if("".equals(pathParamId) || pathParamId == null) {
+                log.error("No userId path param was given!");
+                return false;
+            }
+
+            boolean sameUser = user.getId() == Long.parseLong(pathParamId);
+            if (sameUser) {
+                response.setStatus(HttpStatus.OK.value());
+                return true;
+            } else {
+                response.setStatus(HttpStatus.FORBIDDEN.value());
+                return false;
+            }
+        }
+        return true;
+    }
+}

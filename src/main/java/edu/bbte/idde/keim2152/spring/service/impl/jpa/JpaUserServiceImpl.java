@@ -117,12 +117,11 @@ public class JpaUserServiceImpl implements UserService {
         try {
             userOptional = jpaUserDao.findById(id);
         } catch (DataAccessException e) {
-            log.trace("Error finding user", e);
+            log.error("Error finding user", e);
             throw new ServiceException("Error finding user", e);
         }
 
         if (userOptional.isEmpty()) {
-            log.trace("Error finding user");
             throw new ServiceEntityNotFoundException("Error finding user");
         }
         
@@ -135,7 +134,7 @@ public class JpaUserServiceImpl implements UserService {
             Collection<User> users = jpaUserDao.findAll();
             return userMapper.domainsToReducedOutgoings(users);
         } catch (DataAccessException e) {
-            log.trace("Error finding users", e);
+            log.error("Error finding users", e);
             throw new ServiceException("Error finding users", e);
         }
     }
@@ -147,7 +146,7 @@ public class JpaUserServiceImpl implements UserService {
 
             return userMapper.domainsToReducedOutgoings(users.getContent());
         } catch (DataAccessException e) {
-            log.trace("Error finding users");
+            log.error("Error finding users");
             throw new ServiceException("Error finding users", e);
         }
     }
@@ -159,12 +158,12 @@ public class JpaUserServiceImpl implements UserService {
             try {
                 userOptional = jpaUserDao.findById(userId);
             } catch (DataAccessException e) {
-                log.trace("Error finding user", e);
+                log.error("Error finding user", e);
                 throw new ServiceException("Error finding user", e);
             }
 
             if (userOptional.isEmpty()) {
-                log.trace("Error finding user");
+                log.error("Error finding user");
                 throw new ServiceEntityNotFoundException("Error finding user");
             }
 
@@ -172,7 +171,7 @@ public class JpaUserServiceImpl implements UserService {
 
 
         } catch (DataAccessException e) {
-            log.trace("Error finding listings");
+            log.error("Error finding listings");
             throw new ServiceException("Error finding listings", e);
         }
     }
@@ -191,7 +190,7 @@ public class JpaUserServiceImpl implements UserService {
             Collection<User> users = jpaUserDao.findAllByEmail(email);
             return userMapper.domainsToReducedOutgoings(users);
         } catch (DataAccessException e) {
-            log.trace("Error finding users", e);
+            log.error("Error finding users", e);
             throw new ServiceException("Error finding users", e);
         }
     }
@@ -217,7 +216,6 @@ public class JpaUserServiceImpl implements UserService {
             user = jpaUserDao.save(user);
             return userMapper.domainToDetailedOutgoing(user);
         } catch (DataAccessException e) {
-            log.trace("Error creating carlisting", e);
             throw new ServiceException("Error creating carlisting", e);
         } catch ( EntityNotFoundException e) {
             throw new ServiceEntityNotFoundException("User not found!");
@@ -233,12 +231,12 @@ public class JpaUserServiceImpl implements UserService {
             userOptional = jpaUserDao.findById(userId);
             
             if (userOptional.isEmpty()) {
-                log.trace("Error deleting carlisting");
+                log.error("Error deleting carlisting");
                 throw new ServiceEntityNotFoundException("Error deleting carlisting");
             }
             carListingOptional = jpaCarListingDao.findById(carListingId);
             if (carListingOptional.isEmpty()) {
-                log.trace("Error deleting carlisting");
+                log.error("Error deleting carlisting");
                 throw new ServiceEntityNotFoundException("Error deleting carlisting");
             }
 
@@ -252,7 +250,7 @@ public class JpaUserServiceImpl implements UserService {
             return userMapper.domainToDetailedOutgoing(user);
 
         } catch (DataAccessException e) {
-            log.trace("Error deleting carlisting", e);
+            log.error("Error deleting carlisting", e);
             throw new ServiceException("Error deleting carlisting", e);
         }
 

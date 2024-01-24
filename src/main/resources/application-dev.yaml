@@ -13,4 +13,4 @@ spring:
 logging:
   level:
     root: warn
-    edu.bbte: trace
+    edu.bbte: debug
