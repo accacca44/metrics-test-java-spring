@@ -1,5 +1,6 @@
 package edu.bbte.idde.keim2152.spring.controller;
 
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -43,6 +44,15 @@ public class ServiceErrorHandler {
         MethodArgumentTypeMismatchException e) {
         log.debug("MethodArgumentTypeMismatchException", e);
         String message = String.format("Malformed parameter: %s", e.getPropertyName());
+        return new ResponseMessageDto(message);
+    }
+
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(PropertyReferenceException.class)
+    public final ResponseMessageDto handlePropertyReferenceException(
+        PropertyReferenceException e) {
+        log.debug("PropertyReferenceException", e);
+        String message = String.format("Malformed sort parameter: %s", e.getPropertyName());
         return new ResponseMessageDto(message);
     }
 }

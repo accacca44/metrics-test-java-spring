@@ -165,3 +165,5 @@ gradle-app.setting
 # End of https://www.toptal.com/developers/gitignore/api/java,gradle,maven,intellij+all
 
 **/bin/
+
+nest-app/**
