@@ -27,7 +27,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
             if ("user".equals(role)) {
                 return handleUser(request, response, user);
             }
-            return handleAdmin(request, response, user);
+            return handleAdmin(request, response);
         }
         return true;
     }
@@ -59,7 +59,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
         }
     }
 
-    private boolean handleAdmin(HttpServletRequest request, HttpServletResponse response, UserDetailsImp user) {
+    private boolean handleAdmin(HttpServletRequest request, HttpServletResponse response) {
         if (!"DELETE".equals(request.getMethod())) {
             response.setStatus(HttpStatus.FORBIDDEN.value());
             return false;

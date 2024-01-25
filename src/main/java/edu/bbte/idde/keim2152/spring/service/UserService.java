@@ -2,8 +2,6 @@ package edu.bbte.idde.keim2152.spring.service;
 
 import java.util.Collection;
 
-import edu.bbte.idde.keim2152.spring.controller.UserCarListingController;
-import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserCarlistingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;

@@ -3,7 +3,6 @@ package edu.bbte.idde.keim2152.spring.service.impl.jpa;
 import java.util.Collection;
 import java.util.Optional;
 
-import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
 import edu.bbte.idde.keim2152.spring.repository.exception.EntityNotFoundException;
 import edu.bbte.idde.keim2152.spring.service.CarListingService;
@@ -258,13 +257,12 @@ public class JpaUserServiceImpl implements UserService {
             }
 
             // Update the car listing
-            var user = userOptional.get();
             var carListing = carListingOptional.get();
             carListingMapper.userCarsToDomain(dto, carListing);
 
             jpaCarListingDao.save(carListing);
 
-            user = jpaUserDao.findById(userId).get();
+            var user = jpaUserDao.findById(userId).get();
             return userMapper.domainToDetailedOutgoing(user);
 
         } catch (DataAccessException e) {
@@ -302,7 +300,7 @@ public class JpaUserServiceImpl implements UserService {
 
             carListings.remove(carListing);
             user.setCarListings(carListings);
-            log.info("User after car listing deletion "+ user.toString());
+            log.info("User after car listing deletion " + user.toString());
             jpaCarListingDao.delete(carListing);
 
             user = jpaUserDao.findById(userId).get();

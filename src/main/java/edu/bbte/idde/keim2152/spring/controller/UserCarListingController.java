@@ -1,6 +1,5 @@
 package edu.bbte.idde.keim2152.spring.controller;
 
-import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserCarlistingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserDetailedDto;
