@@ -16,38 +16,62 @@ public class PermissionInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
 
+        SecurityContext context = SecurityContextHolder.getContext();
+        Authentication auth = context.getAuthentication();
+        UserDetailsImp user = (UserDetailsImp) auth.getPrincipal();
+        String role = String.valueOf(user.getAuthorities().stream().findFirst().get());
+
         // Reading data is permitted, but only the user can only manipulate their own car listings
         log.info(request.getMethod());
-        if (!"GET".equals(request.getMethod()) && !"DELETE".equals(request.getMethod())) {
-            SecurityContext context = SecurityContextHolder.getContext();
-            Authentication auth = context.getAuthentication();
-            UserDetailsImp user = (UserDetailsImp) auth.getPrincipal();
-            log.debug("Logged user details " + user.getId() + " " + user.getUsername());
-
-            String uri = request.getRequestURI();
-            log.debug(uri);
-            String pathParamId = uri.split("/")[3];
-            if ("".equals(pathParamId) || pathParamId == null) {
-                log.error("No userId path param was given!");
-                response.setStatus(HttpStatus.BAD_REQUEST.value());
-                return false;
+        if (!"GET".equals(request.getMethod())) {
+            if ("user".equals(role)) {
+                return handleUser(request, response, user);
             }
-
-            boolean sameUser;
-            try {
-                sameUser = user.getId() == Long.parseLong(pathParamId);
-            } catch (NumberFormatException e) {
-                response.setStatus(HttpStatus.BAD_REQUEST.value());
-                return false;
-            }
-            if (sameUser) {
-                response.setStatus(HttpStatus.OK.value());
-                return true;
-            } else {
-                response.setStatus(HttpStatus.FORBIDDEN.value());
-                return false;
-            }
+            return handleAdmin(request, response, user);
         }
+        return true;
+    }
+
+    private boolean handleUser(HttpServletRequest request, HttpServletResponse response, UserDetailsImp user) {
+        String uri = request.getRequestURI();
+        log.debug(uri);
+        String pathParamId = uri.split("/")[3];
+        if ("".equals(pathParamId) || pathParamId == null) {
+            log.error("No userId path param was given!");
+            response.setStatus(HttpStatus.BAD_REQUEST.value());
+            return false;
+        }
+
+        boolean sameUser;
+        try {
+            sameUser = user.getId() == Long.parseLong(pathParamId);
+        } catch (NumberFormatException e) {
+            response.setStatus(HttpStatus.BAD_REQUEST.value());
+            return false;
+        }
+
+        if (sameUser) {
+            response.setStatus(HttpStatus.OK.value());
+            return true;
+        } else {
+            response.setStatus(HttpStatus.FORBIDDEN.value());
+            return false;
+        }
+    }
+
+    private boolean handleAdmin(HttpServletRequest request, HttpServletResponse response, UserDetailsImp user) {
+        if (!"DELETE".equals(request.getMethod())) {
+            response.setStatus(HttpStatus.FORBIDDEN.value());
+            return false;
+        }
+
+        String uri = request.getRequestURI();
+        if (uri.contains("carlistings")) {
+            response.setStatus(HttpStatus.FORBIDDEN.value());
+            return false;
+        }
+
+        response.setStatus(HttpStatus.OK.value());
         return true;
     }
 }
