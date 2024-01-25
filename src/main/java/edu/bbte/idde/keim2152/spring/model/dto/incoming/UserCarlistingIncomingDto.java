@@ -24,7 +24,6 @@ public class UserCarlistingIncomingDto {
     @Positive
     private Integer mileage;
     
-    @NotNull
     private Integer yearOfManufacture;
     
     @NotEmpty

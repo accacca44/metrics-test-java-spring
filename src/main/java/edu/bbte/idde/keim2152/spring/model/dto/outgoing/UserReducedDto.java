@@ -6,4 +6,5 @@ import lombok.Data;
 public class UserReducedDto {
     private Long id;
     private String fullName;
+    private String username;
 }

@@ -10,4 +10,6 @@ public class UserDetailedDto {
     private String fullName;    
     private String email; 
     private List<CarListingReducedDto> carListings;
+    private String username;
+    private String role;
 }

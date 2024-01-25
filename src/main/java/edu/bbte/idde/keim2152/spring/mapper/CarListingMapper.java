@@ -11,6 +11,7 @@ import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserCarlistingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingDetailedDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
+import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring", imports = {User.class})
 public interface CarListingMapper {
@@ -26,5 +27,9 @@ public interface CarListingMapper {
     CarListing userCarlistingToDomain(UserCarlistingIncomingDto userCarlistingDto);
 
     Collection<CarListingReducedDto> domainsToReducedOutgoings(Collection<CarListing> carListings);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "user", ignore = true)
+    void userCarsToDomain(UserCarlistingIncomingDto userCarDto, @MappingTarget CarListing carListing);
     
 }

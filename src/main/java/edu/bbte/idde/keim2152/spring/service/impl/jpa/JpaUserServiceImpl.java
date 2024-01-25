@@ -45,7 +45,8 @@ public class JpaUserServiceImpl implements UserService {
 
     @Override
     public UserDetailedDto create(UserIncomingDto userIncomingDto) {
-        User user = userMapper.userIncomingToDomain(userIncomingDto);
+        User user = new User();
+        userMapper.userIncomingToDomain(userIncomingDto, user);
 
         try {
             user = jpaUserDao.save(user);
@@ -58,9 +59,6 @@ public class JpaUserServiceImpl implements UserService {
 
     @Override
     public UserDetailedDto update(Long id, UserIncomingDto userIncomingDto) {
-        User user = userMapper.userIncomingToDomain(userIncomingDto);
-        user.setId(id);
-
         Optional<User> userOptional;
         if (jpaUserDao.existsById(id)) {
             try {
@@ -80,6 +78,8 @@ public class JpaUserServiceImpl implements UserService {
         }
 
         try {
+            var user = userOptional.get();
+            userMapper.userIncomingToDomain(userIncomingDto, user);
             user = jpaUserDao.save(user);
             return userMapper.domainToDetailedOutgoing(user);
         } catch (DataAccessException e) {
@@ -260,12 +260,7 @@ public class JpaUserServiceImpl implements UserService {
             // Update the car listing
             var user = userOptional.get();
             var carListing = carListingOptional.get();
-            carListing.setMake(dto.getMake());
-            carListing.setModel(dto.getModel());
-            carListing.setMileage(dto.getMileage());
-            carListing.setPrice(dto.getPrice());
-            carListing.setPhoneNumber(dto.getPhoneNumber());
-            carListing.setYearOfManufacture(dto.getYearOfManufacture());
+            carListingMapper.userCarsToDomain(dto, carListing);
 
             jpaCarListingDao.save(carListing);
 
@@ -300,6 +295,11 @@ public class JpaUserServiceImpl implements UserService {
             var user = userOptional.get();
             var carListing = carListingOptional.get();
             var carListings = user.getCarListings();
+            if (!carListings.contains(carListing)) {
+                log.error("Car listing does not belong to the user");
+                throw new ServiceEntityNotFoundException("Car listing does not belong to the user");
+            }
+
             carListings.remove(carListing);
             user.setCarListings(carListings);
             log.info("User after car listing deletion "+ user.toString());

@@ -4,6 +4,7 @@ import edu.bbte.idde.keim2152.spring.auth.payload.JwtResponse;
 import edu.bbte.idde.keim2152.spring.auth.payload.LoginRequest;
 import edu.bbte.idde.keim2152.spring.auth.payload.RegisterRequest;
 import edu.bbte.idde.keim2152.spring.auth.payload.jwt.JwtManager;
+import edu.bbte.idde.keim2152.spring.mapper.UserMapper;
 import edu.bbte.idde.keim2152.spring.model.domain.User;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.ResponseMessageDto;
 import edu.bbte.idde.keim2152.spring.repository.impl.jpa.JpaUserDao;
@@ -36,6 +37,8 @@ public class AuthController {
 
     @Value("${app.jwtExpiration}")
     private Integer jwtExpiration;
+
+    private final UserMapper userMapper;
 
     @Autowired
     AuthenticationManager authenticationManager;
@@ -91,12 +94,13 @@ public class AuthController {
                     .body(new ResponseMessageDto("Error: Email is already in use!"));
         }
 
-        // Create new user's account
-        User user = new User(registerRequest.getUsername(),
-                registerRequest.getEmail(),
-                encoder.encode(registerRequest.getPassword()),
-                registerRequest.getRole());
+        // Encode the password
+        String encodedPass = encoder.encode(registerRequest.getPassword());
+        registerRequest.setPassword(encodedPass);
 
+        // Create new user's account
+        User user = new User();
+        userMapper.registerToDomain(registerRequest, user);
         userDao.save(user);
         log.info("User registered successfully!");
 
