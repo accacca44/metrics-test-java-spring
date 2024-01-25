@@ -3,10 +3,10 @@ package edu.bbte.idde.keim2152.spring.service.impl.jpa;
 import java.util.Collection;
 import java.util.Optional;
 
+import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
 import edu.bbte.idde.keim2152.spring.repository.exception.EntityNotFoundException;
 import edu.bbte.idde.keim2152.spring.service.CarListingService;
-import jakarta.transaction.Transactional;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -29,6 +29,7 @@ import edu.bbte.idde.keim2152.spring.service.exception.ServiceEntityNotFoundExce
 import edu.bbte.idde.keim2152.spring.service.exception.ServiceException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @AllArgsConstructor
@@ -228,6 +229,52 @@ public class JpaUserServiceImpl implements UserService {
             throw new ServiceException("Error creating carlisting", e);
         } catch (EntityNotFoundException e) {
             throw new ServiceEntityNotFoundException("User not found!");
+        }
+    }
+
+    @Override
+    @Transactional
+    public UserDetailedDto updateCarListing(Long userId, Long carListingId, UserCarlistingIncomingDto dto) {
+        try {
+            Optional<User> userOptional;
+            try {
+                userOptional = jpaUserDao.findById(userId);
+            } catch (DataAccessException e) {
+                log.error("Error finding user", e);
+                throw new ServiceException("Error finding user", e);
+            }
+
+            if (userOptional.isEmpty()) {
+                log.error("Error finding user");
+                throw new ServiceEntityNotFoundException("Error finding user");
+            }
+
+            // Retrieve the existing carListing
+            Optional<CarListing> carListingOptional = jpaCarListingDao.findById(carListingId);
+
+            if (carListingOptional.isEmpty()) {
+                log.error("Error finding car listing");
+                throw new ServiceEntityNotFoundException("Error finding car listing");
+            }
+
+            // Update the car listing
+            var user = userOptional.get();
+            var carListing = carListingOptional.get();
+            carListing.setMake(dto.getMake());
+            carListing.setModel(dto.getModel());
+            carListing.setMileage(dto.getMileage());
+            carListing.setPrice(dto.getPrice());
+            carListing.setPhoneNumber(dto.getPhoneNumber());
+            carListing.setYearOfManufacture(dto.getYearOfManufacture());
+
+            jpaCarListingDao.save(carListing);
+
+            user = jpaUserDao.findById(userId).get();
+            return userMapper.domainToDetailedOutgoing(user);
+
+        } catch (DataAccessException e) {
+            log.error("Error finding listings");
+            throw new ServiceException("Error finding listings", e);
         }
     }
 

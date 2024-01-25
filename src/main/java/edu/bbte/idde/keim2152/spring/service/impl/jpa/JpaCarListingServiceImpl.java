@@ -164,7 +164,6 @@ public class JpaCarListingServiceImpl implements CarListingService {
         try {
             Pageable pageable = requestPageable(page, number, attribute, isAsc);
             Page<CarListing> cars = jpaCarListingDao.findAll(pageable);
-            log.info(cars.getContent().toString());
             return carListingMapper.domainsToReducedOutgoings(cars.getContent());
         } catch (DataAccessException e) {
             log.error("Error finding car listings");

@@ -1,5 +1,6 @@
 package edu.bbte.idde.keim2152.spring.controller;
 
+import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserCarlistingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.UserDetailedDto;
@@ -45,6 +46,12 @@ public class UserCarListingController {
         log.info("POST /api/users/" + userId + "/carlistings");
         return userService.createCarListing(userId, userCarlistingIncomingDto);
 
+    }
+
+    @PutMapping("{carListingId}")
+    public UserDetailedDto updateCarByUserId(@PathVariable Long userId, @PathVariable Long carListingId,
+        @RequestBody @Valid UserCarlistingIncomingDto dto) {
+        return userService.updateCarListing(userId, carListingId, dto);
     }
 
     @DeleteMapping("/{carListingId}")
