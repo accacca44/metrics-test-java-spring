@@ -1,6 +1,8 @@
 package edu.bbte.idde.keim2152.backend.repository.jdbc;
 
 import com.zaxxer.hikari.HikariDataSource;
+import edu.bbte.idde.keim2152.backend.dto.IncomingUserBatchDto;
+import edu.bbte.idde.keim2152.backend.dto.IncomingUserDto;
 import edu.bbte.idde.keim2152.backend.model.User;
 import edu.bbte.idde.keim2152.backend.repository.RepositoryException;
 import edu.bbte.idde.keim2152.backend.repository.UserDao;
@@ -163,6 +165,25 @@ public class JdbcUserDao implements UserDao {
 
         } catch (SQLException e) {
             String exceptionMsg = "Finding User Failed: " + e.getMessage();
+            log.error(exceptionMsg);
+            throw new RepositoryException(exceptionMsg);
+        }
+    }
+
+    @Override
+    public void createBatch(IncomingUserBatchDto userBatchDto) {
+        log.info("Creating user batch:" + userBatchDto.toString());
+        try (Connection connection = dataSource.getConnection()) {
+            PreparedStatement pstmt = connection.prepareStatement("INSERT INTO users(full_name,email) VALUES(?, ?);");
+            for (var dto : userBatchDto.getUserBatch()) {
+                pstmt.setString(1, dto.getFullName());
+                pstmt.setString(2, dto.getEmail());
+                pstmt.addBatch();
+            }
+            int[] updateCounts = pstmt.executeBatch();
+
+        } catch (SQLException e) {
+            String exceptionMsg = "Insertion Failed: " + e.getMessage();
             log.error(exceptionMsg);
             throw new RepositoryException(exceptionMsg);
         }

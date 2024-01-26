@@ -3,6 +3,7 @@ package edu.bbte.idde.keim2152.spring.service.impl.jpa;
 import java.util.Collection;
 import java.util.Optional;
 
+import edu.bbte.idde.keim2152.spring.service.exception.MissingException;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
@@ -74,7 +75,7 @@ public class JpaCarListingServiceImpl implements CarListingService {
 
 
     @Override
-    public void delete(Long id) {
+    public void delete(Long id, Boolean failOnMissingDelete) {
         Optional<CarListing> carListing;
 
         try {
@@ -84,9 +85,9 @@ public class JpaCarListingServiceImpl implements CarListingService {
             throw new ServiceException("Error deleting carlisting", e);
         }
 
-        if (carListing.isEmpty()) {
-            log.trace("Error deleting carlisting");
-            throw new ServiceEntityNotFoundException("Error deleting carlisting");
+        if (carListing.isEmpty() && failOnMissingDelete) {
+            log.trace("Error deleting car listings");
+            throw new MissingException("Carlisting");
         }
 
         try {

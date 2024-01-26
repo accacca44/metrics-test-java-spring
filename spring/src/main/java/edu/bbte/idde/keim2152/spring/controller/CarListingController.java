@@ -1,14 +1,8 @@
 package edu.bbte.idde.keim2152.spring.controller;
 
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import edu.bbte.idde.keim2152.spring.service.exception.MissingException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.*;
 
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingDetailedDto;
@@ -26,6 +20,12 @@ import java.util.Collection;
 @RequiredArgsConstructor
 public class CarListingController {
     private final CarListingService carListingService;
+
+    @Value("${failOnDeleteMissing}")
+    Boolean failOnDeleteMissing;
+
+    @Value("${isDeleteMissingFatal}")
+    Boolean isDeleteMissingFatal;
 
 
     @GetMapping("/{id}")
@@ -81,11 +81,21 @@ public class CarListingController {
     @DeleteMapping("/{id}")
     public ResponseMessageDto delete(@PathVariable Long id) {
         log.info("DELETE /api/carlistings/" + id);
-        carListingService.delete(id);
+        carListingService.delete(id, failOnDeleteMissing);
 
         ResponseMessageDto resp = new ResponseMessageDto("Carlisting deleted");
         log.info("Response: " + resp);
         return resp;
     }
+
+    @ExceptionHandler(MissingException.class)
+    public ResponseMessageDto handle(MissingException ex) {
+        if (isDeleteMissingFatal) {
+            return new ResponseMessageDto("RESP CODE + 500: ");
+        }
+        return new ResponseMessageDto("RESP CODE + 404");
+    }
+
+
 
 }

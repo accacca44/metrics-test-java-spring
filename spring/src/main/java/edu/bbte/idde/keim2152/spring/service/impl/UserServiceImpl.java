@@ -62,7 +62,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void delete(Long id) {
+    public void delete(Long id, Boolean failOnDeleteMissing) {
         User user = new User();
         user.setId(id);
         

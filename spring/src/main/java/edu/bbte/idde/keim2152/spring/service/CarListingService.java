@@ -12,7 +12,7 @@ public interface CarListingService {
     
     CarListingDetailedDto update(Long id, CarListingIncomingDto carListingIncomingDto);
 
-    void delete(Long id);
+    void delete(Long id, Boolean failOnMissing);
 
     CarListingDetailedDto findById(Long id);
 

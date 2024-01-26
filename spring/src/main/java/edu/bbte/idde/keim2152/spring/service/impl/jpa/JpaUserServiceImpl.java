@@ -3,6 +3,7 @@ package edu.bbte.idde.keim2152.spring.service.impl.jpa;
 import java.util.Collection;
 import java.util.Optional;
 
+import edu.bbte.idde.keim2152.spring.service.exception.MissingException;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
@@ -81,7 +82,7 @@ public class JpaUserServiceImpl implements UserService {
     }
 
     @Override
-    public void delete(Long id) {
+    public void delete(Long id, Boolean failOnDeleteMissing) {
         Optional<User> userOptional;
 
         try {
@@ -91,9 +92,9 @@ public class JpaUserServiceImpl implements UserService {
             throw new ServiceException("Error deleting user", e);
         }
 
-        if (userOptional.isEmpty()) {
+        if (userOptional.isEmpty() && failOnDeleteMissing) {
             log.trace("Error deleting user");
-            throw new ServiceEntityNotFoundException("Error deleting user");
+            throw new MissingException("User not found");
         }
 
         try {

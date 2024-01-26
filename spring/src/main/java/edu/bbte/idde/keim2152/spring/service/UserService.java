@@ -13,7 +13,7 @@ public interface UserService {
     
     UserDetailedDto update(Long id, UserIncomingDto userIncomingDto);
 
-    void delete(Long id);
+    void delete(Long id, Boolean failOnDeleteMissing);
 
     UserDetailedDto findById(Long id);
 
