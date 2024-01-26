@@ -12,7 +12,7 @@ public class ConfigFactory {
 
     static {
         String profile = System.getenv("profile");
-        if(profile == null) {
+        if (profile == null) {
             log.warn("No profile selected!");
             profile = "prod";
         }
