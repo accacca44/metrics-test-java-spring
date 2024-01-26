@@ -60,7 +60,7 @@ public class CarListingServiceImpl implements CarListingService {
     }
 
     @Override
-    public void delete(Long id) {
+    public void delete(Long id, Boolean failOnMissingDelete) {
         CarListing carListing = new CarListing();
         carListing.setId(id);
         

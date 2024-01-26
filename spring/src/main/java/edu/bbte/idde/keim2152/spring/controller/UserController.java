@@ -1,14 +1,10 @@
 package edu.bbte.idde.keim2152.spring.controller;
 
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import edu.bbte.idde.keim2152.spring.service.exception.MissingException;
+import edu.bbte.idde.keim2152.spring.service.exception.ServiceEntityNotFoundException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.Collection;
 
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserIncomingDto;
@@ -26,6 +22,12 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/api/users")
 public class UserController {
     private final UserService userService;
+
+    @Value("${failOnDeleteMissing}")
+    Boolean failOnDeleteMissing;
+
+    @Value("${isDeleteMissingFatal}")
+    Boolean isDeleteMissingFatal;
 
     @GetMapping("/{id}")
     public UserDetailedDto findById(@PathVariable Long id) {
@@ -78,10 +80,19 @@ public class UserController {
     @DeleteMapping("/{id}")
     public ResponseMessageDto delete(@PathVariable Long id) {
         log.info("DELETE /api/users/" + id);
-        userService.delete(id);
+
+        userService.delete(id, failOnDeleteMissing);
 
         ResponseMessageDto responseMessageDto = new ResponseMessageDto("User deleted successfully");
         log.info("Response: " + responseMessageDto);
         return responseMessageDto;
+    }
+
+    @ExceptionHandler(MissingException.class)
+    public ResponseMessageDto handle(MissingException ex) {
+        if (isDeleteMissingFatal) {
+            return new ResponseMessageDto("RESP CODE + 500: ");
+        }
+        return new ResponseMessageDto("RESP CODE + 404");
     }
 }

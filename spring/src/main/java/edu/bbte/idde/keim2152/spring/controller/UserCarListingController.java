@@ -1,13 +1,11 @@
 package edu.bbte.idde.keim2152.spring.controller;
 
+import edu.bbte.idde.keim2152.spring.model.dto.outgoing.ResponseMessageDto;
+import edu.bbte.idde.keim2152.spring.service.exception.MissingException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.Collection;
 
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.UserCarlistingIncomingDto;
@@ -25,6 +23,12 @@ import lombok.extern.slf4j.Slf4j;
 @Profile({"jpa"})
 public class UserCarListingController {
     private final UserService userService;
+
+    @Value("${failOnDeleteMissing}")
+    Boolean failOnDeleteMissing;
+
+    @Value("${isDeleteMissingFatal}")
+    Boolean isDeleteMissingFatal;
 
     @GetMapping("/carlistings") 
     public Collection<CarListingReducedDto> findAllByUserId(@PathVariable Long userId) {
@@ -50,5 +54,13 @@ public class UserCarListingController {
         var user = userService.deleteCarListing(userId, carListingId);
         log.info("Response: " + user);
         return user;
+    }
+
+    @ExceptionHandler(MissingException.class)
+    public ResponseMessageDto handle(MissingException ex) {
+        if (isDeleteMissingFatal) {
+            return new ResponseMessageDto("RESP CODE + 500: ");
+        }
+        return new ResponseMessageDto("RESP CODE + 404");
     }
 }

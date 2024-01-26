@@ -1,5 +1,9 @@
 package edu.bbte.idde.keim2152.spring.controller;
 
+import edu.bbte.idde.keim2152.spring.service.exception.MissingException;
+import lombok.RequiredArgsConstructor;
+import org.hibernate.metamodel.mapping.DiscriminatorValueDetails;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -45,4 +49,5 @@ public class ServiceErrorHandler {
         String message = String.format("Malformed parameter: %s", e.getPropertyName());
         return new ResponseMessageDto(message);
     }
+
 }
