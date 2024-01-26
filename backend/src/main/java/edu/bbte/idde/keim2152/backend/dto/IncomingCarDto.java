@@ -10,5 +10,4 @@ public class IncomingCarDto {
     private Integer mileage;
     private Integer yearOfManufacture;
     private String phoneNumber;
-    private Long userId;
 }

@@ -35,6 +35,7 @@ public class CarListingServlet extends HttpServlet {
 
         // Check for specific id
         String id = req.getParameter("id");
+        String make = req.getParameter("make");
         if (id != null) {
             CarListing carListing = carListingDao.findById(Long.parseLong(id));
 
@@ -44,6 +45,9 @@ public class CarListingServlet extends HttpServlet {
             } else {
                 objectMapper.writeValue(resp.getOutputStream(), carListing);
             }
+        } else if (make != null) {
+            Collection<CarListing> carListings = carListingDao.findByMake(make);
+            objectMapper.writeValue(resp.getOutputStream(), carListings);
         } else {
             Collection<CarListing> carListings = carListingDao.findAll();
             objectMapper.writeValue(resp.getOutputStream(), carListings);
@@ -110,16 +114,19 @@ public class CarListingServlet extends HttpServlet {
             IncomingCarDto carListingDTO = objectMapper.readValue(req.getInputStream(), IncomingCarDto.class);
             LOG.info("Updating carListing: " + carListingDTO.toString() + " with id: " + id);
             assert id != null;
-            CarListing carListing = carListingDao.update(mapIncomingDtoToModel(carListingDTO));
+            CarListing mappedCarlisting = mapIncomingDtoToModel(carListingDTO);
+            mappedCarlisting.setId(Long.parseLong(id));
+            CarListing carListing = carListingDao.update(mappedCarlisting);
             if (carListing == null) {
                 resp.setStatus(400);
             } else {
                 resp.setStatus(200);
             }
-
         } catch (RepositoryException e) {
             LOG.error(e.getMessage());
             objectMapper.writeValue(resp.getOutputStream(), e.getMessage());
+        } catch (NumberFormatException e) {
+            resp.setStatus(400);
         }
     }
 
@@ -129,7 +136,6 @@ public class CarListingServlet extends HttpServlet {
         carListing.setMake(incomingCarDto.getMake());
         carListing.setPrice(incomingCarDto.getPrice());
         carListing.setMileage(incomingCarDto.getMileage());
-        carListing.setUserId(incomingCarDto.getUserId());
         carListing.setPhoneNumber(incomingCarDto.getPhoneNumber());
         carListing.setYearOfManufacture(incomingCarDto.getYearOfManufacture());
         return carListing;

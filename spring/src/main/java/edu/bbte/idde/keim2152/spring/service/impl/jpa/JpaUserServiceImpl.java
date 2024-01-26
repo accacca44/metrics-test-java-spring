@@ -22,6 +22,7 @@ import edu.bbte.idde.keim2152.spring.service.exception.ServiceEntityNotFoundExce
 import edu.bbte.idde.keim2152.spring.service.exception.ServiceException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Profile({"jpa"})
@@ -164,6 +165,7 @@ public class JpaUserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserDetailedDto deleteCarListing(Long userId, Long carListingId) {
         Optional<User> userOptional;
         Optional<CarListing> carListingOptional;
