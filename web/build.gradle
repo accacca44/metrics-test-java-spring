@@ -4,6 +4,11 @@ plugins {
 
 dependencies {
     implementation project(path: ':backend')
+
+    // Logback
+    implementation group: 'org.slf4j', name: 'slf4j-api', version: '2.1.0-alpha1'
+    implementation group: 'ch.qos.logback', name: 'logback-classic', version: '1.4.14'
+
     compileOnly group: 'jakarta.servlet', name: 'jakarta.servlet-api', version: '5.0.0'
     implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.12.7.1'
     implementation 'javax.servlet:jstl:1.2'
@@ -12,7 +17,6 @@ dependencies {
     // Lombok
     compileOnly group: 'org.projectlombok', name: 'lombok', version: '1.18.30'
     annotationProcessor group: 'org.projectlombok', name: 'lombok', version: '1.18.30'
-
 }
 
 def deploymentName = 'keim2152-web'

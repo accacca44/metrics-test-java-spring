@@ -12,6 +12,10 @@ public class ConfigFactory {
 
     static {
         String profile = System.getenv("profile");
+        if(profile == null) {
+            log.warn("No profile selected!");
+            profile = "prod";
+        }
         log.info("DOTENV Loading Profile: " + profile);
 
         String configFile = "/application-" + profile + ".yaml";

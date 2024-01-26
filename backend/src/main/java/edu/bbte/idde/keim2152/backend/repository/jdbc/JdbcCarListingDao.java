@@ -20,8 +20,8 @@ public class JdbcCarListingDao implements CarListingDao {
         log.info("Creating car listing: " + carListing.toString());
         try (Connection connection = dataSource.getConnection()) {
             PreparedStatement preparedStatement = connection.prepareStatement(
-                    "INSERT INTO cars(make, model, price, mileage, year_of_manufacture, phone_number, user_id) "
-                            + "VALUES (?, ?, ?, ?, ?, ?, ?);",
+                    "INSERT INTO cars(make, model, price, mileage, year_of_manufacture, phone_number) "
+                            + "VALUES (?, ?, ?, ?, ?, ?);",
                     Statement.RETURN_GENERATED_KEYS
             );
 
@@ -31,7 +31,6 @@ public class JdbcCarListingDao implements CarListingDao {
             preparedStatement.setInt(4, carListing.getMileage());
             preparedStatement.setInt(5, carListing.getYearOfManufacture());
             preparedStatement.setString(6, carListing.getPhoneNumber());
-            preparedStatement.setLong(7, carListing.getUserId());
 
             preparedStatement.executeUpdate();
 
@@ -185,7 +184,6 @@ public class JdbcCarListingDao implements CarListingDao {
         carListing.setMileage(resultSet.getInt("mileage"));
         carListing.setYearOfManufacture(resultSet.getInt("year_of_manufacture"));
         carListing.setPhoneNumber(resultSet.getString("phone_number"));
-        carListing.setUserId(resultSet.getLong("user_id"));
         return carListing;
     }
 
