@@ -1,5 +1,6 @@
 package edu.bbte.idde.keim2152.spring.controller;
 
+import edu.bbte.idde.keim2152.spring.auth.payload.IntrospectResponse;
 import edu.bbte.idde.keim2152.spring.auth.payload.JwtResponse;
 import edu.bbte.idde.keim2152.spring.auth.payload.LoginRequest;
 import edu.bbte.idde.keim2152.spring.auth.payload.RegisterRequest;
@@ -17,11 +18,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -50,6 +53,26 @@ public class AuthController {
 
     @Autowired
     PasswordEncoder encoder;
+
+    @GetMapping("introspect")
+    public ResponseEntity<?> introspect(HttpServletRequest request, HttpServletResponse response) {
+        
+        // Request the logged-in users information (the same as in the token)
+        String jwt = jwtManager.getJwtFromCookie(request);
+        if (jwt == null) {
+            return ResponseEntity.badRequest()
+                    .body(new ResponseMessageDto("User Unauthorized!"));
+        }
+
+        // If the user has a token return user details
+        SecurityContext context = SecurityContextHolder.getContext();
+        Authentication auth = context.getAuthentication();
+        UserDetailsImp user = (UserDetailsImp) auth.getPrincipal();
+        String userName = user.getUsername();
+        Long userId = user.getId();
+        String role = String.valueOf(user.getAuthorities().stream().findFirst().get());
+        return ResponseEntity.ok().body(new IntrospectResponse(userName, userId, role));
+    }
 
     @PostMapping("login")
     public ResponseEntity<?> authenticate(@Valid @RequestBody LoginRequest loginRequest, HttpServletResponse response) {

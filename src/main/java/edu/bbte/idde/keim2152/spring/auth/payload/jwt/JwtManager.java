@@ -1,13 +1,17 @@
 package edu.bbte.idde.keim2152.spring.auth.payload.jwt;
 
 import edu.bbte.idde.keim2152.spring.service.UserDetailsImp;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.WebUtils;
 
 import javax.crypto.SecretKey;
 import java.time.Instant;
@@ -54,6 +58,24 @@ public class JwtManager {
         Date now = new Date();
         log.debug("Checking expiration");
         return  now.after(getExpirationDateFromToken(token));
+    }
+
+    public String getJwtFromCookie(HttpServletRequest request) {
+        Cookie cookie = WebUtils.getCookie(request, "token");
+        if (cookie == null) {
+            return null;
+        }
+        log.debug("Cookie Found");
+        return cookie.getValue();
+    }
+
+    public String getRoleFromToken(String token) {
+        Claims claims = Jwts.parser().verifyWith(key()).build().parseSignedClaims(token).getPayload();
+        if (claims == null) {
+            log.error("No claims set");
+            return null;
+        }        
+        return (String) claims.get("role");
     }
 
 }

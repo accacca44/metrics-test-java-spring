@@ -42,6 +42,6 @@ publishing {
 }
 
 // Profile sturcture: databaseprofile, ormprofile || databaseprofile
-def profile = System.getenv("SPRING_PROFILES_ACTIVE") ?: 'prod';
+def profile = System.getenv("SPRING_PROFILES_ACTIVE") ?: 'dev';
 logger.quiet("Applying ${profile} profile")
 apply from: "build-${profile}.gradle"
