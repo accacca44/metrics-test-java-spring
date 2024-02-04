@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
 
+@CrossOrigin(origins = "http://localhost:5173/")
 @RestController
 @Slf4j
 @RequiredArgsConstructor
@@ -20,7 +21,7 @@ public class CarListingController {
     @GetMapping
     public Collection<CarListingReducedDto> findAllPaginated(
         @RequestParam(name = "page", defaultValue = "0") @Positive Integer page,
-        @RequestParam(name = "number", defaultValue = "5") @Positive Integer number,
+        @RequestParam(name = "number", defaultValue = "100") @Positive Integer number,
         @RequestParam(name = "attribute", defaultValue = "id") String attribute,
         @RequestParam(name = "asc", defaultValue = "false") Boolean isAsc) {
         return carListingService.findAllPaginated(page, number, attribute, isAsc);

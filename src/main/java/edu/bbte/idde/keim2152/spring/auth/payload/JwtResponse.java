@@ -9,13 +9,13 @@ public class JwtResponse {
     private Long id;
     private String username;
     private String email;
-    private String roles;
+    private String role;
 
-    public JwtResponse(String token, Long id, String username, String email, String roles) {
+    public JwtResponse(String token, Long id, String username, String email, String role) {
         this.token = token;
         this.id = id;
         this.username = username;
         this.email = email;
-        this.roles = roles;
+        this.role = role;
     }
 }

@@ -33,8 +33,8 @@ import java.util.List;
 
 @Slf4j
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 @RestController
-@CrossOrigin
 @RequestMapping("api/auth")
 public class AuthController {
 
@@ -60,18 +60,24 @@ public class AuthController {
         // Request the logged-in users information (the same as in the token)
         String jwt = jwtManager.getJwtFromCookie(request);
         if (jwt == null) {
-            return ResponseEntity.badRequest()
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new ResponseMessageDto("User Unauthorized!"));
         }
 
         // If the user has a token return user details
-        SecurityContext context = SecurityContextHolder.getContext();
-        Authentication auth = context.getAuthentication();
-        UserDetailsImp user = (UserDetailsImp) auth.getPrincipal();
-        String userName = user.getUsername();
-        Long userId = user.getId();
-        String role = String.valueOf(user.getAuthorities().stream().findFirst().get());
-        return ResponseEntity.ok().body(new IntrospectResponse(userName, userId, role));
+        try {
+            SecurityContext context = SecurityContextHolder.getContext();
+            Authentication auth = context.getAuthentication();
+            UserDetailsImp user = (UserDetailsImp) auth.getPrincipal();
+            String userName = user.getUsername();
+            Long userId = user.getId();
+            String role = String.valueOf(user.getAuthorities().stream().findFirst().get());
+            return ResponseEntity.ok().body(new IntrospectResponse(userName, userId, role));
+        } catch (Error e) {
+            log.error(e.getLocalizedMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ResponseMessageDto("User Unauthorized!"));
+        }
     }
 
     @PostMapping("login")
@@ -89,6 +95,7 @@ public class AuthController {
         cookie.setPath("/");
         cookie.setMaxAge(jwtExpiration / 1000);
         cookie.setHttpOnly(true);
+        cookie.setSecure(false);
 
         // Find role of the user
         List<String> roles = userDetails.getAuthorities().stream()
@@ -96,6 +103,7 @@ public class AuthController {
                 .toList();
 
         response.addCookie(cookie);
+
         return ResponseEntity.ok(new JwtResponse(jwt,
                 userDetails.getId(),
                 userDetails.getUsername(),
