@@ -71,6 +71,21 @@ public class UserController {
         return userDetailedDto;
     }
 
+    @PutMapping("/{id}/lang")
+    public UserDetailedDto updateLand(@PathVariable Long id,
+                                      @RequestParam String lang) {
+        UserDetailedDto userDetailedDto = userService.updateLang(id, lang);
+        return userDetailedDto;
+    }
+
+    @PutMapping("/{id}/theme")
+    public UserDetailedDto updateTheme(@PathVariable Long id,
+                                      @RequestParam String theme) {
+        log.info("New theme" + theme);
+        UserDetailedDto userDetailedDto = userService.updateTheme(id, theme);
+        return userDetailedDto;
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('admin')")
     public ResponseMessageDto delete(@PathVariable Long id) {

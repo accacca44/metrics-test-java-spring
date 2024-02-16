@@ -17,6 +17,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mapping.PropertyReferenceException;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
@@ -114,7 +115,8 @@ public class JpaCarListingServiceImpl implements CarListingService {
             log.trace("Error finding carlisting");
             throw new ServiceEntityNotFoundException("Error finding carlisting");
         }
-        
+
+        log.debug(carListing.get().getImages().toString());
         return carListingMapper.domainToDetailedOutgoing(carListing.get());
     }
 

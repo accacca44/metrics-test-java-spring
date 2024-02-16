@@ -1,15 +1,13 @@
 package edu.bbte.idde.keim2152.spring.model.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -28,6 +26,9 @@ public class CarListing extends BaseEntity {
     @JsonIgnore
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private User user;
+
+    @OneToMany(mappedBy = "carListing", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private List<CarImage> images;
 
     @Override
     public String toString() {

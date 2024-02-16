@@ -68,10 +68,11 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth ->
-                        auth.anyRequest().permitAll()/*requestMatchers("/api/auth/logout").authenticated()
+//                        auth.anyRequest().permitAll()
+                        auth.requestMatchers("/api/auth/logout").authenticated()
                                 .requestMatchers("/api/auth/**").permitAll()
-                                .requestMatchers("/api/**").authenticated()*/
-//                                .anyRequest().permitAll()
+                                .requestMatchers("/api/**").authenticated()
+                                .anyRequest().permitAll()
                 );
 
         http.cors(Customizer.withDefaults());

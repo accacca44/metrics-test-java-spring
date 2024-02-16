@@ -8,9 +8,12 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Collection;
+import java.util.List;
 
 @RestController
 @Slf4j
@@ -39,11 +42,12 @@ public class UserCarListingController {
         return userService.findCarsPaginatedByUser(userId, page, number, attribute, isAsc);
     }
 
-    @PostMapping()
-    public UserDetailedDto createCarListingByUserId(@PathVariable Long userId, 
-        @RequestBody @Valid UserCarlistingIncomingDto userCarlistingIncomingDto) {
-        log.info("POST /api/users/" + userId + "/carlistings");
-        return userService.createCarListing(userId, userCarlistingIncomingDto);
+    @PostMapping(consumes = {MediaType.MULTIPART_FORM_DATA_VALUE},
+                 produces = {MediaType.APPLICATION_JSON_VALUE})
+    public UserDetailedDto createCarListingByUserId(@PathVariable Long userId,
+                                                    @RequestPart("images") List<MultipartFile> images,
+                                                    @ModelAttribute @Valid UserCarlistingIncomingDto userCarlistingIncomingDto) {
+        return userService.createCarListing(userId, userCarlistingIncomingDto, images);
 
     }
 

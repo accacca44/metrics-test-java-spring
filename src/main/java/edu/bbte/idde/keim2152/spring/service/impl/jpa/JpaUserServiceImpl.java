@@ -1,11 +1,22 @@
 package edu.bbte.idde.keim2152.spring.service.impl.jpa;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import edu.bbte.idde.keim2152.spring.model.domain.CarImage;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
 import edu.bbte.idde.keim2152.spring.repository.exception.EntityNotFoundException;
+import edu.bbte.idde.keim2152.spring.repository.impl.jpa.JpaCarImageDao;
 import edu.bbte.idde.keim2152.spring.service.CarListingService;
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -29,6 +40,7 @@ import edu.bbte.idde.keim2152.spring.service.exception.ServiceException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @AllArgsConstructor
@@ -39,16 +51,17 @@ public class JpaUserServiceImpl implements UserService {
     private final JpaCarListingDao jpaCarListingDao;
     private final CarListingMapper carListingMapper;
     private final CarListingService carListingService;
-
-
+    private final JpaCarImageDao carImageDao;
 
     @Override
     public UserDetailedDto create(UserIncomingDto userIncomingDto) {
         User user = new User();
         userMapper.userIncomingToDomain(userIncomingDto, user);
-
+        log.info("ASDASDADASDASDASDADADDASDASDADAS");
         try {
+            user.setLang("lang");
             user = jpaUserDao.save(user);
+            log.info(user.getLang());
             return userMapper.domainToDetailedOutgoing(user);
         } catch (DataAccessException e) {
             log.trace("Error creating user", e);
@@ -205,7 +218,8 @@ public class JpaUserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDetailedDto createCarListing(Long userId, UserCarlistingIncomingDto userCarlistingIncomingDto) {
+    @Transactional
+    public UserDetailedDto createCarListing(Long userId, UserCarlistingIncomingDto userCarlistingIncomingDto, List<MultipartFile> images) {
         try {
             Optional<User> optionalUser = jpaUserDao.findById(userId);
             if (optionalUser.isEmpty()) {
@@ -214,15 +228,41 @@ public class JpaUserServiceImpl implements UserService {
 
             var user = optionalUser.get();
 
+            // set the user of the new carlisting
             CarListing carListing = carListingMapper.userCarlistingToDomain(userCarlistingIncomingDto);
             carListing.setUser(user);
-            log.info("Saving carlisting");
 
-            // var updatedCarListing = jpaCarListingDao.save(carListing);
+            // Save the new car listing first
+            carListing = jpaCarListingDao.save(carListing);
+
+            // Now associate the images with the saved car listing
+            CarListing finalCarListing = carListing;
+            images.forEach(image -> {
+                try {
+                    String path = finalCarListing.getId() + "-" + image.getOriginalFilename();
+                    var imageDomain = new CarImage();
+                    imageDomain.setCarListing(finalCarListing);
+                    imageDomain.setPath(path);
+                    carImageDao.save(imageDomain);
+
+                    // Save the image to local storage
+                    String imageDir = "src/main/resources/assets/images";
+                    saveFile(image.getBytes(), imageDir, path);
+
+                } catch (DataAccessException e) {
+                    // Handle exception appropriately, e.g., log it or throw a ServiceException
+                    throw new ServiceException("Error saving car image", e);
+                } catch (IOException e) {
+                    throw new ServiceException("Error saving into local storage", e);
+                }
+            });
+
+            // Ensure the saved car listing is updated in the user's listings
             var carListings = user.getCarListings();
             carListings.add(carListing);
             user.setCarListings(carListings);
             user = jpaUserDao.save(user);
+
             return userMapper.domainToDetailedOutgoing(user);
         } catch (DataAccessException e) {
             throw new ServiceException("Error creating carlisting", e);
@@ -230,6 +270,7 @@ public class JpaUserServiceImpl implements UserService {
             throw new ServiceEntityNotFoundException("User not found!");
         }
     }
+
 
     @Override
     @Transactional
@@ -268,6 +309,37 @@ public class JpaUserServiceImpl implements UserService {
         } catch (DataAccessException e) {
             log.error("Error finding listings");
             throw new ServiceException("Error finding listings", e);
+        }
+    }
+
+    @Override
+    public UserDetailedDto updateLang(Long id, String lang) {
+       try{
+
+           var user = jpaUserDao.findById(id).get();
+           user.setLang(lang);
+           jpaUserDao.save(user);
+
+           return userMapper.domainToDetailedOutgoing(user);
+       }catch (DataAccessException e) {
+           log.error(e.getLocalizedMessage());
+           throw new ServiceException("Error updating lang!");
+       }
+    }
+
+    @Override
+    public UserDetailedDto updateTheme(Long id, String theme) {
+        try{
+
+            var user = jpaUserDao.findById(id).get();
+            user.setTheme(theme);
+            log.info(user.getTheme());
+            jpaUserDao.save(user);
+
+            return userMapper.domainToDetailedOutgoing(user);
+        }catch (DataAccessException e) {
+            log.error(e.getLocalizedMessage());
+            throw new ServiceException("Error updating theme!");
         }
     }
 
@@ -311,6 +383,16 @@ public class JpaUserServiceImpl implements UserService {
             throw new ServiceException("Error deleting car listing", e);
         }
 
+    }
+
+    public void saveFile(byte[] data, String directory, String fileName) throws IOException {
+        Path directoryPath = Paths.get(directory);
+        if (!Files.exists(directoryPath)) {
+            Files.createDirectories(directoryPath);
+        }
+
+        Path filePath = Paths.get(directory, fileName);
+        Files.write(filePath, data);
     }
 
 }

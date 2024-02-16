@@ -72,7 +72,11 @@ public class AuthController {
             String userName = user.getUsername();
             Long userId = user.getId();
             String role = String.valueOf(user.getAuthorities().stream().findFirst().get());
-            return ResponseEntity.ok().body(new IntrospectResponse(userName, userId, role));
+            User userDummy = userDao.findById(user.getId()).get();
+            String lang = userDummy.getLang();
+            String theme = userDummy.getTheme();
+
+            return ResponseEntity.ok().body(new IntrospectResponse(userName, userId, role, lang, theme));
         } catch (Error e) {
             log.error(e.getLocalizedMessage());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -90,12 +94,16 @@ public class AuthController {
         log.info("JWT Generated: " + jwt);
 
         UserDetailsImp userDetails = (UserDetailsImp) authentication.getPrincipal();
+        User user = userDao.findById(userDetails.getId()).get();
+        String lang = user.getLang();
+        String theme = user.getTheme();
 
         Cookie cookie = new Cookie("token", jwt);
         cookie.setPath("/");
         cookie.setMaxAge(jwtExpiration / 1000);
         cookie.setHttpOnly(true);
         cookie.setSecure(false);
+        cookie.setAttribute("SameSite", "Strict");
 
         // Find role of the user
         List<String> roles = userDetails.getAuthorities().stream()
@@ -103,12 +111,14 @@ public class AuthController {
                 .toList();
 
         response.addCookie(cookie);
-
+        log.info(theme + "******************");
         return ResponseEntity.ok(new JwtResponse(jwt,
                 userDetails.getId(),
                 userDetails.getUsername(),
                 userDetails.getEmail(),
-                roles.get(0)));
+                roles.get(0),
+                lang,
+                theme));
     }
 
     @PostMapping("register")
@@ -132,6 +142,8 @@ public class AuthController {
         // Create new user's account
         User user = new User();
         userMapper.registerToDomain(registerRequest, user);
+        user.setLang("en");
+        user.setTheme("nature");
         userDao.save(user);
         log.info("User registered successfully!");
 

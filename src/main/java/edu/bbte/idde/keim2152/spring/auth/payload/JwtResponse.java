@@ -10,12 +10,16 @@ public class JwtResponse {
     private String username;
     private String email;
     private String role;
+    private String lang;
+    private String theme;
 
-    public JwtResponse(String token, Long id, String username, String email, String role) {
+    public JwtResponse(String token, Long id, String username, String email, String role, String lang, String theme) {
         this.token = token;
         this.id = id;
         this.username = username;
         this.email = email;
         this.role = role;
+        this.lang = lang;
+        this.theme = theme;
     }
 }

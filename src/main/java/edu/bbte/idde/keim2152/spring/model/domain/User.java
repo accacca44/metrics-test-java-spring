@@ -24,6 +24,8 @@ public class User extends BaseEntity {
     private String username;
     private String password;
     private String role;
+    private String lang;
+    private String theme;
     
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER, cascade = {CascadeType.ALL})
     private List<CarListing> carListings;
