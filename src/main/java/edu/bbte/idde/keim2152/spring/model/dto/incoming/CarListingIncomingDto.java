@@ -33,4 +33,12 @@ public class CarListingIncomingDto {
 
     @NotNull
     private Long userId;
+    @NotNull
+    private Boolean heatedSeats;
+    @NotNull
+    private Boolean automaticGearBox;
+    @NotNull
+    private Boolean bluetooth;
+    @NotNull
+    private Boolean sunroof;
 }

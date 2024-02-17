@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
+import javax.swing.text.StyledEditorKit;
 import java.util.List;
 
 @Data
@@ -22,6 +23,10 @@ public class CarListing extends BaseEntity {
     private Integer mileage;
     private Integer yearOfManufacture;
     private String phoneNumber;
+    private Boolean heatedSeats;
+    private Boolean automaticGearBox;
+    private Boolean bluetooth;
+    private Boolean sunroof;
 
     @JsonIgnore
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})

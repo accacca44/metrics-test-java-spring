@@ -32,4 +32,13 @@ public class UserCarlistingIncomingDto {
     
     @NotEmpty
     private String phoneNumber;
+    @NotNull
+    private Boolean heatedSeats;
+    @NotNull
+    private Boolean automaticGearBox;
+    @NotNull
+    private Boolean bluetooth;
+    @NotNull
+    private Boolean sunroof;
+
 }

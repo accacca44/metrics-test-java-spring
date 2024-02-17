@@ -5,6 +5,7 @@ import edu.bbte.idde.keim2152.spring.model.domain.CarListing;
 import edu.bbte.idde.keim2152.spring.model.dto.incoming.CarListingIncomingDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingDetailedDto;
 import edu.bbte.idde.keim2152.spring.model.dto.outgoing.CarListingReducedDto;
+import edu.bbte.idde.keim2152.spring.model.dto.outgoing.ReducedImageDto;
 import edu.bbte.idde.keim2152.spring.repository.impl.jpa.JpaCarListingDao;
 import edu.bbte.idde.keim2152.spring.service.CarListingService;
 import edu.bbte.idde.keim2152.spring.service.exception.ServiceEntityNotFoundException;
@@ -20,7 +21,13 @@ import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -116,8 +123,22 @@ public class JpaCarListingServiceImpl implements CarListingService {
             throw new ServiceEntityNotFoundException("Error finding carlisting");
         }
 
-        log.debug(carListing.get().getImages().toString());
-        return carListingMapper.domainToDetailedOutgoing(carListing.get());
+        // For all the images associated, load the images as bytes and set to response dto
+        var images = carListing.get().getImages();
+        var outDto = carListingMapper.domainToDetailedOutgoing(carListing.get());
+        var listOfImages = new ArrayList<ReducedImageDto>();
+        images.forEach(image -> {
+            String imageDir = "src/main/resources/assets/images";
+            try {
+                var imageBytes = readFile(imageDir, image.getPath());
+                listOfImages.add(new ReducedImageDto(image.getPath(), imageBytes));
+            } catch (IOException e) {
+                throw new ServiceException("Error reading image from local storage",e );
+            }
+
+        });
+        outDto.setImages(listOfImages);
+        return outDto;
     }
 
     @Override
@@ -181,5 +202,11 @@ public class JpaCarListingServiceImpl implements CarListingService {
             return PageRequest.of(page, number, Sort.by(attribute).descending());
         }
         return PageRequest.of(page, number, Sort.by(attribute));
+    }
+
+    private byte[] readFile(String directory, String fileName) throws IOException {
+        Path directoryPath = Paths.get(directory);
+        Path filePath = Paths.get(directory, fileName);
+        return Files.readAllBytes(filePath);
     }
 }

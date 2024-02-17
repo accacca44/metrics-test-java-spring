@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Arrays;
 import java.util.Collection;
 
 @CrossOrigin(origins = "http://localhost:5173/")
@@ -30,7 +31,8 @@ public class CarListingController {
     @GetMapping("/{id}")
     public CarListingDetailedDto findCarListing(@PathVariable Long id) {
         var car = carListingService.findById(id);
-        log.info(car.toString());
+        var imageBytes = car.getImages().get(0).getContent();
+        log.debug(Arrays.toString(imageBytes));
         return car;
     }
 

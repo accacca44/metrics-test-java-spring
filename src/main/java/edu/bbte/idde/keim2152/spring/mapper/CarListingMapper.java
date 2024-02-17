@@ -20,6 +20,7 @@ public interface CarListingMapper {
     CarListing carListingIncomingToDomain(CarListingIncomingDto carListingDto);
 
     @Mapping(target = "userId", expression = "java(carListing.getUser().getId())")
+    @Mapping(target = "images", ignore = true)
     CarListingDetailedDto domainToDetailedOutgoing(CarListing carListing);
 
     CarListingReducedDto domainToReducedOutgoing(CarListing carListing);
