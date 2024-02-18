@@ -376,6 +376,10 @@ public class JpaUserServiceImpl implements UserService {
             jpaCarListingDao.delete(carListing);
 
             user = jpaUserDao.findById(userId).get();
+
+            var images = carListing.getImages();
+            images.forEach(this::deleteImage);
+
             return userMapper.domainToDetailedOutgoing(user);
 
         } catch (DataAccessException e) {
@@ -383,6 +387,21 @@ public class JpaUserServiceImpl implements UserService {
             throw new ServiceException("Error deleting car listing", e);
         }
 
+
+
+    }
+
+    private void deleteImage(CarImage carImage) {
+        String dir = "src/main/resources/assets/images";
+        String fileName = carImage.getPath();
+
+        Path filePath = Paths.get(dir, fileName);
+        try {
+            Files.delete(filePath);
+            log.debug("Image deleted successfully.");
+        } catch (Exception e) {
+            log.error("Error deleting image: " + e.getMessage());
+        }
     }
 
     public void saveFile(byte[] data, String directory, String fileName) throws IOException {
