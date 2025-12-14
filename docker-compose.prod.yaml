@@ -13,7 +13,7 @@ services:
     depends_on:
       - postgres-db
   postgres-db:
-    image: postgres:15.3-alpine
+    image: postgres
     environment:
       POSTGRES_USER: user
       POSTGRES_PASSWORD: password

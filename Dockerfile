@@ -4,14 +4,14 @@
 #
 
 # 1. fázis: kompilálás s distributable előkészítése
-FROM gradle:8.3.0-jdk17-alpine AS build-env
+FROM gradle:8.3.0-jdk17 AS build-env
 ARG SPRING_PROFILE
 WORKDIR /app
 COPY . ./
 RUN SPRING_PROFILES_ACTIVE=$SPRING_PROFILE gradle bootJar --no-daemon
 
 # 2. fázis: distributable átmásolása a Gradle konténerből egy egyszerű JRE-sre
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:17-jre
 ARG SPRING_PROFILE
 ENV SPRING_PROFILES_ACTIVE=$SPRING_PROFILE
 WORKDIR /usr/app

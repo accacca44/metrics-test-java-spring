@@ -1,0 +1,46 @@
+---
+sourceLocationPrefix: /Users/akos/Documents/university/pdae/backend/keim2152
+baselineLinesOfCode: 1967
+unicodeNewlines: false
+columnKind: utf16
+primaryLanguage: java
+inProgress:
+  primaryLanguage: java
+  installedExtractors:
+    go:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/go
+    python:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/python
+    rust:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/rust
+    java:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/java
+    html:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/html
+    xml:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/xml
+    properties:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/properties
+    cpp:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/cpp
+    swift:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/swift
+    csv:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/csv
+    actions:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/actions
+    yaml:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/yaml
+    csharp:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/csharp
+    javascript:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/javascript
+    ruby:
+     - /Users/akos/.local/share/gh/extensions/gh-codeql/dist/release/v2.23.8/ruby
+creationMetadata:
+  sha: f8aeaac89c23c1e1345c70ad4d3a6cd647aef7bf
+  cliVersion: 2.23.8
+  creationTime: 2025-12-14T20:59:04.020713Z
+finalised: false
+overlayBaseDatabase: false
+overlayDatabase: false
